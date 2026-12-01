@@ -31,6 +31,8 @@ export type GuideClue = {
   visual: Visual | null;
   region: string | null;
   variant: string | null;
+  /** Cruces peatonales: si el triángulo toca el borde de la señal. */
+  triangle_edge?: "touches" | "no_touch" | "na" | null;
 };
 
 /* Etiquetas y colores ------------------------------------------------------- */
@@ -45,6 +47,12 @@ export const COVERAGE: Record<string, { label: string; color: string }> = {
 export const DRIVING: Record<string, { label: string; color: string }> = {
   right: { label: "Derecha", color: "var(--primary)" },
   left: { label: "Izquierda", color: "var(--coral)" },
+};
+
+export const TRIANGLE_EDGE: Record<string, string> = {
+  touches: "Triángulo toca el borde",
+  no_touch: "Triángulo no toca el borde",
+  na: "No es triángulo",
 };
 
 export const GENS: Record<string, string> = {

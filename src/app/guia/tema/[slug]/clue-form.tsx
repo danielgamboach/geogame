@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Plus } from "lucide-react";
 import { toast } from "sonner";
-import type { GuideClue, GuideCountry, GuideVariant } from "@/lib/guide";
+import { TRIANGLE_EDGE, type GuideClue, type GuideCountry, type GuideVariant } from "@/lib/guide";
 import { VariantSelect } from "@/components/guide/variant-select";
 import { REGION_NAMES } from "@/data/regions";
 import { createClient } from "@/lib/supabase/client";
@@ -47,6 +47,7 @@ export function ClueForm({
   const [file, setFile] = useState<File | null>(null);
   const [imageUrl, setImageUrl] = useState("");
   const [source, setSource] = useState(clue?.source_url ?? "");
+  const [edge, setEdge] = useState<string>(clue?.triangle_edge ?? "");
   const [saving, setSaving] = useState(false);
   const regions = REGION_NAMES[code];
   const [catalog, setCatalog] = useState(variants);
@@ -76,6 +77,7 @@ export function ClueForm({
           variant: variant.trim() || null,
           body: body.trim() || null,
           source_url: source.trim() || null,
+          ...(topic === "cruces-peatonales" ? { triangle_edge: edge || null } : {}),
         };
         const { error } = clue
           ? // Al editar, la imagen solo cambia si se sube o pega una nueva.
@@ -126,6 +128,18 @@ export function ClueForm({
           <Label className="text-xs text-muted-foreground">Variante (código de color)</Label>
           <VariantSelect topic={topic} variants={catalog} value={variant} onChange={setVariant} onCreated={(v) => setCatalog((c) => [...c, v])} />
         </div>
+        {topic === "cruces-peatonales" && (
+          <div className="flex flex-col gap-1.5">
+            <Label className="text-xs text-muted-foreground">Triángulo y borde</Label>
+            <Select value={edge || "_none"} onValueChange={(v) => setEdge(v === "_none" ? "" : v)}>
+              <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+              <SelectContent>
+                <SelectItem value="_none">Sin definir</SelectItem>
+                {Object.entries(TRIANGLE_EDGE).map(([k, l]) => <SelectItem key={k} value={k}>{l}</SelectItem>)}
+              </SelectContent>
+            </Select>
+          </div>
+        )}
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs text-muted-foreground">Título</Label>
           <Input placeholder="Ej. Franjas amarillas y blancas" value={title} onChange={(e) => setTitle(e.target.value)} />

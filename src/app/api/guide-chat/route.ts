@@ -12,7 +12,7 @@ El admin te pide cambios en lenguaje natural ("agrega a Rusia que los bolardos t
 
 Datos:
 - Países (guide_countries): code ISO-2, name_es, coverage (${Object.keys(COVERAGE).join("|")}), driving_side (${Object.keys(DRIVING).join("|")}), camera_gens (${Object.keys(GENS).join(", ")}), tld, languages[], alphabet[], confusables[] (códigos ISO-2), notes.
-- Pistas (guide_clues): una por país y tema (topic_slug), con variant (código de color del catálogo del tema), title, body (descripción en español), image_url, source_url, region (opcional, para países con regiones).
+- Pistas (guide_clues): una por país y tema (topic_slug), con variant (código de color del catálogo del tema), title, body (descripción en español), image_url, source_url, region (opcional, para países con regiones), triangle_edge (solo cruces: touches | no_touch | na).
 
 Reglas:
 - Antes de editar, ubica lo existente (get_country / list_clues). Si ya hay una pista del mismo tema y variante, actualízala en vez de duplicar.
@@ -74,6 +74,7 @@ const TOOLS: Anthropic.Beta.BetaTool[] = [
         region: strNull("Id de región, solo si aplica"),
         source_url: strNull("URL de la fuente"),
         image_path: strNull("Ruta de una imagen subida en el chat"),
+        triangle_edge: { type: ["string", "null"], enum: ["touches", "no_touch", "na", null], description: "Solo cruces-peatonales: el triángulo toca el borde, no lo toca, o no es triángulo" },
       },
       ["code", "topic"]
     ),
@@ -90,6 +91,7 @@ const TOOLS: Anthropic.Beta.BetaTool[] = [
         region: strNull("Región"),
         source_url: strNull("Fuente"),
         image_path: strNull("Ruta de imagen subida en el chat"),
+        triangle_edge: { type: ["string", "null"], enum: ["touches", "no_touch", "na", null], description: "Solo cruces-peatonales: el triángulo toca el borde, no lo toca, o no es triángulo" },
       },
       ["id"]
     ),
@@ -97,7 +99,7 @@ const TOOLS: Anthropic.Beta.BetaTool[] = [
   { name: "delete_clue", description: "Borra una pista. Solo si el usuario lo pidió.", input_schema: obj({ id: { type: "integer" } }, ["id"]) },
 ];
 
-const CLUE_COLS = "id, topic_slug, country_code, region, variant, title, body, image_url, source_url";
+const CLUE_COLS = "id, topic_slug, country_code, region, variant, title, body, image_url, source_url, triangle_edge";
 
 async function run(supabase: Supabase, name: string, input: Record<string, unknown>): Promise<unknown> {
   const up = (s: unknown) => String(s ?? "").trim().toUpperCase();
@@ -145,6 +147,7 @@ async function run(supabase: Supabase, name: string, input: Record<string, unkno
           region: input.region ?? null,
           source_url: input.source_url ?? null,
           image_url: input.image_path ? `storage:${input.image_path}` : null,
+          triangle_edge: input.triangle_edge ?? null,
         })
         .select("id")
         .single();

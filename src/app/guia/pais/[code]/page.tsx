@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink, Map as MapIcon, MapPinned } from "lucide-react";
 import { canRead, getGuideAccess } from "@/lib/guide-server";
-import { COVERAGE, DRIVING, GENS, KIND, type GuideClue, type GuideCountry, type GuideTopic, type GuideVariant } from "@/lib/guide";
+import { COVERAGE, DRIVING, GENS, KIND, TRIANGLE_EDGE, type GuideClue, type GuideCountry, type GuideTopic, type GuideVariant } from "@/lib/guide";
 import { withSignedImages } from "@/lib/guide-images";
 import { hasRegions } from "@/data/regions";
 import { Badge } from "@/components/ui/badge";
@@ -128,6 +128,7 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
                     )}
                     <div className="min-w-0 flex-1 text-sm">
                       {cl.title && <div className="font-semibold">{cl.title}</div>}
+                      {cl.triangle_edge && <Badge variant="outline" className="mb-1 text-[10px]">{TRIANGLE_EDGE[cl.triangle_edge]}</Badge>}
                       {cl.body && <p className="text-muted-foreground">{cl.body}</p>}
                       {cl.source_url && (
                         <a href={cl.source_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs text-primary">Fuente <ExternalLink className="size-3" /></a>
