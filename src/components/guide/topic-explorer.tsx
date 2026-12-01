@@ -4,9 +4,10 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MapPinned } from "lucide-react";
-import { CONTINENT_BOX, CONTINENTS, NO_DATA, propLabels, variantColorsFrom, variantOf, type GuideClue, type GuideVariant, type GuideCountry } from "@/lib/guide";
+import { CONTINENT_BOX, CONTINENTS, NO_DATA, TOPIC_PROPS, propLabels, variantColorsFrom, variantOf, type GuideClue, type GuideVariant, type GuideCountry } from "@/lib/guide";
 import { REGION_NAMES } from "@/data/regions";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ClueFilters, type Facet, type FilterState } from "./clue-filters";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { WorldMap } from "./world-map";
@@ -39,14 +40,36 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
   const setContinent = (c: string) => router.replace(`${pathname}?c=${encodeURIComponent(c)}`, { scroll: false });
 
   const inContinent = useMemo(() => new Set(countries.filter((c) => c.continent === continent).map((c) => c.code)), [countries, continent]);
-  const visibleClues = useMemo(() => clues.filter((c) => inContinent.has(c.country_code) && !c.region), [clues, inContinent]);
-  const colors = useMemo(() => variantColorsFrom(visibleClues, variants), [visibleClues, variants]);
+  const continentClues = useMemo(() => clues.filter((c) => inContinent.has(c.country_code) && !c.region), [clues, inContinent]);
+  const colors = useMemo(() => variantColorsFrom(continentClues, variants), [continentClues, variants]);
   const [focus, setFocus] = useState<string | null>(null);
+
+  // Filtros: variante + propiedades del tema.
+  const topic = clues[0]?.topic_slug ?? "";
+  const [filters, setFilters] = useState<FilterState>({});
+  const valueOf = (c: GuideClue, key: string) => (key === "variant" ? variantOf(c) : c.props?.[key] ?? "_none");
+  const matches = (c: GuideClue) => Object.entries(filters).every(([k, vs]) => vs.length === 0 || vs.includes(valueOf(c, k)));
+  const filtering = Object.values(filters).some((v) => v.length > 0);
+  const visibleClues = useMemo(() => continentClues.filter(matches), [continentClues, filters]); // eslint-disable-line react-hooks/exhaustive-deps
+  const facets: Facet[] = useMemo(() => {
+    const count = (key: string, v: string) => continentClues.filter((c) => valueOf(c, key) === v).length;
+    return [
+      { key: "variant", label: "Variante", options: [...colors.entries()].map(([v, { color, count: n }]) => ({ value: v, label: v, count: n, color })) },
+      ...(TOPIC_PROPS[topic] ?? []).map((p) => ({
+        key: p.key,
+        label: p.label,
+        options: [...Object.entries(p.options), ["_none", "Sin definir"] as [string, string]]
+          .map(([value, label]) => ({ value, label, count: count(p.key, value) }))
+          .filter((o) => o.count > 0),
+      })),
+    ].filter((f) => f.options.length > 0);
+  }, [continentClues, colors, topic]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const countryVariant = (code: string) => {
     const list = national.get(code);
     return list?.length ? variantOf(list[0]) : null;
   };
+  const countryMatches = (code: string) => !filtering || (national.get(code) ?? []).some(matches);
 
   const groups = useMemo(() => {
     const m = new Map<string, GuideClue[]>();
@@ -57,25 +80,54 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
 
   return (
     <div className="flex flex-col gap-4">
-      <Tabs value={continent} onValueChange={setContinent}>
-        <TabsList className="h-auto flex-wrap">
-          {CONTINENTS.map((ct) => (
-            <TabsTrigger key={ct} value={ct} disabled={!available.includes(ct)}>
-              {ct}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-      </Tabs>
+      <ClueFilters facets={facets} value={filters} onChange={setFilters} />
 
       <WorldMap
         key={continent}
         only={inContinent}
         box={CONTINENT_BOX[continent]}
+        footer={
+          colors.size > 0 && (
+            // Leyenda compacta dentro del mapa; al pasar sobre una variante se resaltan sus países.
+            <div className="flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-popover/85 px-2.5 py-1.5 text-[11px] backdrop-blur">
+              {[...colors.entries()].map(([v, { color }]) => (
+                <button
+                  key={v}
+                  onMouseEnter={() => setFocus(v)}
+                  onMouseLeave={() => setFocus(null)}
+                  className={cn("inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground", focus === v && "text-foreground")}
+                >
+                  <span className="size-2 rounded-full" style={{ background: color }} />
+                  {v}
+                </button>
+              ))}
+              {[...regional].some((c) => inContinent.has(c)) && (
+                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                  <span className="size-2 rounded-full" style={{ background: "oklch(0.55 0.05 255)" }} /> Varía por región
+                </span>
+              )}
+            </div>
+          )
+        }
+        overlay={
+          <Select value={continent} onValueChange={setContinent}>
+            <SelectTrigger size="sm" className="bg-popover/90 backdrop-blur">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              {CONTINENTS.map((ct) => (
+                <SelectItem key={ct} value={ct} disabled={!available.includes(ct)}>
+                  {ct}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        }
         highlight={focus ? new Set([...national.entries()].filter(([code]) => countryVariant(code) === focus).map(([c]) => c)) : undefined}
         fill={(code) => {
           const v = countryVariant(code);
           if (!v) return regional.has(code) ? "oklch(0.55 0.05 255)" : NO_DATA;
-          if (focus && v !== focus) return "oklch(0.32 0.03 255)";
+          if ((focus && v !== focus) || !countryMatches(code)) return "oklch(0.32 0.03 255)";
           return colors.get(v)?.color ?? NO_DATA;
         }}
         onSelect={(code) => names.has(code) && router.push(`/guia/pais/${code}`)}
@@ -116,32 +168,8 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
         }}
       />
 
-      {/* Leyenda: código de color por variante */}
-      {colors.size > 0 && (
-        <div className="flex flex-wrap gap-2">
-          {[...colors.entries()].map(([v, { color, count }]) => (
-            <button
-              key={v}
-              onMouseEnter={() => setFocus(v)}
-              onMouseLeave={() => setFocus(null)}
-              onClick={() => setFocus((f) => (f === v ? null : v))}
-              className={cn("inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-semibold transition-colors", focus === v && "border-foreground")}
-            >
-              <span className="size-3 rounded-full" style={{ background: color }} />
-              {v}
-              <span className="font-mono text-muted-foreground">{count}</span>
-            </button>
-          ))}
-          {[...regional].some((c) => inContinent.has(c)) && (
-            <span className="inline-flex items-center gap-2 rounded-full border border-dashed px-3 py-1 text-xs text-muted-foreground">
-              <span className="size-3 rounded-full" style={{ background: "oklch(0.55 0.05 255)" }} /> Varía por región
-            </span>
-          )}
-        </div>
-      )}
-
       {groups.length === 0 && (
-        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">No hay pistas de este tema en {continent} todavía.</p>
+        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{filtering ? "Ninguna pista coincide con los filtros." : `No hay pistas de este tema en ${continent} todavía.`}</p>
       )}
 
       {groups.map(([variant, list]) => (

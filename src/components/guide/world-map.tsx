@@ -23,6 +23,10 @@ type Props = {
   box?: [number, number, number, number];
   /** Mapa de regiones de un país (EE. UU., Canadá…) en lugar del mundo. */
   regionsOf?: string;
+  /** Controles dentro del mapa (esquina superior izquierda). */
+  overlay?: React.ReactNode;
+  /** Contenido dentro del mapa (esquina inferior izquierda), p. ej. la leyenda. */
+  footer?: React.ReactNode;
 };
 
 const W = 960;
@@ -42,7 +46,7 @@ function projectionFor(fc: FeatureCollection, regionsOf?: string): GeoProjection
 }
 
 /** Mapa del mundo en SVG (Natural Earth 1:50m) con zoom, arrastre y tooltip. */
-export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, regionsOf, box }: Props) {
+export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, regionsOf, box, overlay, footer }: Props) {
   const [world, setWorld] = useState(regionsOf ? regionCache.get(regionsOf) ?? null : cache);
   const [hover, setHover] = useState<{ code: string; name: string; x: number; y: number } | null>(null);
   const [view, setViewState] = useState({ k: 1, x: 0, y: 0 });
@@ -171,7 +175,7 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
       ref={wrap}
       className={cn("relative touch-pan-y overflow-hidden rounded-2xl border bg-[oklch(0.15_0.03_255)] select-none", view.k > 1 && "touch-none cursor-grab active:cursor-grabbing", className)}
       onPointerDown={(e) => {
-        if ((e.target as HTMLElement).closest("button")) return;
+        if ((e.target as HTMLElement).closest("button, [data-map-overlay]")) return;
         pointerType.current = e.pointerType;
         pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
         moved.current = false;
@@ -242,6 +246,17 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
             ))}
           </g>
         </svg>
+      )}
+
+      {overlay && (
+        <div data-map-overlay className="absolute top-3 left-3 z-20">
+          {overlay}
+        </div>
+      )}
+      {footer && (
+        <div data-map-overlay className="absolute bottom-3 left-3 z-20 max-w-[calc(100%-5rem)]">
+          {footer}
+        </div>
       )}
 
       {hover && (
