@@ -4,8 +4,6 @@ import type { GuideClue, GuideCountry, GuideTopic } from "@/lib/guide";
 import { withSignedImages } from "@/lib/guide-images";
 import { TopicIcon } from "@/components/guide/topic-icon";
 import { TopicExplorer } from "@/components/guide/topic-explorer";
-import { Breadcrumbs } from "@/components/guide/breadcrumbs";
-import { DEFAULTS } from "@/components/guide/visuals/types";
 import { AccessGate } from "../../access-gate";
 import { ClueForm } from "./clue-form";
 
@@ -28,7 +26,6 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
 
   return (
     <div className="flex flex-col gap-5">
-      <Breadcrumbs items={[{ label: "Estudiar" }, { label: t.title }]} />
       <header className="flex items-center gap-3">
         <span className="grid size-11 place-items-center rounded-xl bg-secondary text-primary">
           <TopicIcon name={t.icon} className="size-5" />
@@ -43,7 +40,6 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
         <ClueForm
           topic={t.slug}
           countries={list.filter((c) => c.coverage && c.coverage !== "none")}
-          defaultVisual={t.slug === "cruces-peatonales" ? DEFAULTS.pedestrian : t.slug === "lineas" ? DEFAULTS.road : t.slug === "bolardos" ? DEFAULTS.bollard : null}
         />
       )}
     </div>

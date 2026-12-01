@@ -6,7 +6,6 @@ import { withSignedImages } from "@/lib/guide-images";
 import { hasRegions } from "@/data/regions";
 import { Flag } from "@/components/guide/flag";
 import { RegionExplorer } from "@/components/guide/region-explorer";
-import { Breadcrumbs } from "@/components/guide/breadcrumbs";
 import { AccessGate } from "../../../../access-gate";
 import { ClueForm } from "../../../../tema/[slug]/clue-form";
 
@@ -30,7 +29,6 @@ export default async function CountryTopicRegions({ params }: { params: Promise<
 
   return (
     <div className="flex flex-col gap-5">
-      <Breadcrumbs items={[{ label: c.name_es, href: `/guia/pais/${c.code}` }, { label: t.title, href: `/guia/tema/${t.slug}?c=${c.continent ?? ""}` }, { label: "Por región" }]} />
       <header className="flex items-center gap-3">
         <Flag code={c.code} className="h-9 w-12" />
         <div>

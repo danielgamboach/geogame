@@ -12,6 +12,7 @@ import { cn } from "@/lib/utils";
 import { WorldMap } from "./world-map";
 import { Flag } from "./flag";
 import { ClueVisual } from "./visuals/visual";
+import { ImagePlaceholder } from "./image-placeholder";
 
 type C = Pick<GuideCountry, "code" | "name_es" | "continent">;
 
@@ -157,7 +158,7 @@ export function TopicExplorer({ clues, countries }: { clues: GuideClue[]; countr
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={cl.image_url} alt="" loading="lazy" className="h-full w-full object-contain" />
                   ) : (
-                    <span className="px-2 text-center text-xs text-muted-foreground">{cl.title ?? cl.body}</span>
+                    <ImagePlaceholder className="h-full w-full" />
                   )}
                 </div>
                 <div className="flex items-center gap-2 p-2.5 text-sm">

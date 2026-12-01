@@ -10,12 +10,12 @@ import { Button } from "@/components/ui/button";
 import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Flag } from "@/components/guide/flag";
 import { TopicIcon } from "@/components/guide/topic-icon";
-import { Breadcrumbs } from "@/components/guide/breadcrumbs";
 import { ClueVisual } from "@/components/guide/visuals/visual";
 import { CountryShape } from "@/components/game/country-shape";
 import { AccessGate } from "../../access-gate";
 import { CountryEditor } from "./country-editor";
 import { QuickAdd } from "./quick-add";
+import { ImagePlaceholder } from "@/components/guide/image-placeholder";
 
 export const dynamic = "force-dynamic";
 
@@ -40,8 +40,7 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
   const continentQ = c.continent ? `?c=${encodeURIComponent(c.continent)}` : "";
 
   return (
-    <div className="flex flex-col gap-6">
-      <Breadcrumbs items={[{ label: c.continent ?? "País", href: `/guia${continentQ}` }, { label: c.name_es }]} />
+    <div className="mx-auto flex w-full max-w-[800px] flex-col gap-6">
 
       <header className="flex items-center gap-4">
         <Flag code={c.code} className="h-12 w-16 sm:h-14 sm:w-20" />
@@ -82,15 +81,20 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
       {c.notes && <p className="whitespace-pre-line rounded-xl border bg-card p-4 text-sm leading-relaxed">{c.notes}</p>}
 
       {/* Metas por tema */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div className="grid gap-4 sm:grid-cols-2">
         {((topics ?? []) as GuideTopic[]).map((t) => {
           const list = signed.filter((cl) => cl.topic_slug === t.slug);
           const national = list.filter((cl) => !cl.region);
           const regional = list.filter((cl) => cl.region);
+          const done = list.some((cl) => cl.image_url || cl.visual);
           return (
             <Card key={t.slug} className="gap-4">
               <CardHeader>
-                <CardTitle className="flex items-center gap-2 text-base"><TopicIcon name={t.icon} className="size-4 text-primary" />{t.title}</CardTitle>
+                <CardTitle className="flex items-center gap-2 text-base">
+                  <TopicIcon name={t.icon} className="size-4 text-primary" />
+                  {t.title}
+                  {isAdmin && <Badge variant={done ? "success" : "outline"} className="text-[10px]">{done ? "Listo" : "Pendiente"}</Badge>}
+                </CardTitle>
                 {national[0] && <CardDescription>{variantOf(national[0])}</CardDescription>}
                 <CardAction className="flex gap-1">
                   {regions && (regional.length > 0 || isAdmin) && (
@@ -100,20 +104,18 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
                 </CardAction>
               </CardHeader>
               <CardContent className="flex flex-col gap-3">
-                {national.length === 0 && (
-                  <div className="grid h-28 place-items-center rounded-lg border border-dashed text-xs text-muted-foreground">
-                    {regional.length ? `Varía por región (${regional.length})` : "Sin datos todavía"}
-                  </div>
-                )}
+                {national.length === 0 && <ImagePlaceholder className="h-32 w-full" label={regional.length ? `Varía por región (${regional.length})` : "Sin datos"} />}
                 {national.map((cl) => (
                   <div key={cl.id} className="flex gap-3">
-                    {(cl.visual || cl.image_url) && (
-                      <div className="grid h-28 w-36 shrink-0 place-items-center rounded-lg bg-secondary/40 p-2">
+                    {cl.visual || cl.image_url ? (
+                      <div className="grid h-28 w-32 shrink-0 place-items-center rounded-lg bg-secondary/40 p-2">
                         {cl.visual ? <ClueVisual v={cl.visual} className="h-full w-auto" /> : (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={cl.image_url!} alt={cl.title ?? ""} className="h-full w-full object-contain" />
                         )}
                       </div>
+                    ) : (
+                      <ImagePlaceholder className="h-28 w-32 shrink-0" />
                     )}
                     <div className="min-w-0 text-sm">
                       {cl.title && <div className="font-semibold">{cl.title}</div>}

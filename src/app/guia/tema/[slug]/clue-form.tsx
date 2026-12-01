@@ -12,25 +12,21 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { VisualBuilder } from "@/components/guide/visuals/visual-builder";
-import type { Visual } from "@/components/guide/visuals/types";
 
 const NATIONAL = "_national";
 
 /**
- * Agregar una pista (solo admin). Imagen SVG/PNG al bucket privado "guide",
- * o un dibujo paramétrico. Variante = código de color; región = estado/provincia.
+ * Agregar una pista (solo admin). Imagen SVG/PNG/JPG al bucket privado "guide".
+ * Variante = código de color; región = estado/provincia.
  */
 export function ClueForm({
   topic,
   countries,
-  defaultVisual,
   presetCountry,
   compact,
 }: {
   topic: string;
   countries: Pick<GuideCountry, "code" | "name_es">[];
-  defaultVisual?: Visual | null;
   presetCountry?: string;
   compact?: boolean;
 }) {
@@ -43,7 +39,6 @@ export function ClueForm({
   const [file, setFile] = useState<File | null>(null);
   const [imageUrl, setImageUrl] = useState("");
   const [source, setSource] = useState("");
-  const [visual, setVisual] = useState<Visual | null>(defaultVisual ?? null);
   const [saving, setSaving] = useState(false);
   const regions = REGION_NAMES[code];
 
@@ -75,7 +70,6 @@ export function ClueForm({
           body: body.trim() || null,
           image_url: image,
           source_url: source.trim() || null,
-          visual,
         });
         setSaving(false);
         if (error) return toast.error(error.message);
@@ -124,7 +118,6 @@ export function ClueForm({
       </div>
 
       <Textarea placeholder="Descripción" value={body} onChange={(e) => setBody(e.target.value)} rows={compact ? 2 : 3} />
-      {!compact && <VisualBuilder value={visual} onChange={setVisual} />}
       <label className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed px-3 py-3 text-sm text-muted-foreground hover:border-primary">
         <ImagePlus className="size-4" />
         {file ? file.name : "Subir imagen (SVG, PNG, JPG)"}

@@ -55,9 +55,3 @@ export const COLORS: Record<string, string> = {
 
 export const c = (v: string | undefined, fallback = "#fff") => (v ? COLORS[v] ?? v : fallback);
 
-/** Receta inicial de cada tipo en el editor. */
-export const DEFAULTS: Record<Visual["type"], Visual> = {
-  pedestrian: { type: "pedestrian", panel: "blue", crossing: { kind: "stripes", count: 5 } },
-  road: { type: "road", center: { color: "white", style: "dashed" }, edges: { color: "white", style: "solid" } },
-  bollard: { type: "bollard", cap: "black", capShape: "slant", right: { color: "red", shape: "rect" }, left: { color: "white", shape: "rect" } },
-};

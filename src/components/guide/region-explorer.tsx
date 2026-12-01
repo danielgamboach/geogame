@@ -6,6 +6,7 @@ import { REGION_NAMES } from "@/data/regions";
 import { cn } from "@/lib/utils";
 import { WorldMap } from "./world-map";
 import { ClueVisual } from "./visuals/visual";
+import { ImagePlaceholder } from "./image-placeholder";
 
 /** Mapa de las regiones de un país coloreado por variante de la pista regional. */
 export function RegionExplorer({ country, clues }: { country: string; clues: GuideClue[] }) {
@@ -72,13 +73,13 @@ export function RegionExplorer({ country, clues }: { country: string; clues: Gui
         {Object.entries(names).sort((a, b) => a[1].localeCompare(b[1], "es")).map(([id, name]) => {
           const c = byRegion.get(id)?.[0];
           return (
-            <div key={id} className={cn("flex flex-col overflow-hidden rounded-xl border bg-card", !c && "opacity-50")}>
+            <div key={id} className={cn("flex flex-col overflow-hidden rounded-xl border bg-card", false)}>
               <div className="grid aspect-video place-items-center bg-secondary/40 p-2">
                 {c?.visual ? <ClueVisual v={c.visual} className="h-full w-auto" /> : c?.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={c.image_url} alt="" loading="lazy" className="h-full w-full object-contain" />
                 ) : (
-                  <span className="text-xs text-muted-foreground">{c ? c.title : "Sin datos"}</span>
+                  <ImagePlaceholder className="h-full w-full" label={c ? "Sin imagen" : "Sin datos"} />
                 )}
               </div>
               <div className="flex items-center gap-2 p-2 text-sm">

@@ -3,7 +3,6 @@
 import { Plus } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
-import { DEFAULTS } from "@/components/guide/visuals/types";
 import { ClueForm } from "../../tema/[slug]/clue-form";
 
 /** Agregar una pista a este tema desde la ficha del país (solo admin). */
@@ -18,8 +17,7 @@ export function QuickAdd({ topic, country }: { topic: string; country: { code: s
           topic={topic}
           countries={[country]}
           presetCountry={country.code}
-          compact={!["cruces-peatonales", "lineas", "bolardos"].includes(topic)}
-          defaultVisual={topic === "cruces-peatonales" ? DEFAULTS.pedestrian : topic === "lineas" ? DEFAULTS.road : topic === "bolardos" ? DEFAULTS.bollard : null}
+          compact
         />
       </CollapsibleContent>
     </Collapsible>

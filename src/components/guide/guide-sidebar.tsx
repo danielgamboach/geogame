@@ -3,7 +3,8 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, Globe2, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronRight, CircleCheck, CircleDashed, Globe2, Search, SlidersHorizontal } from "lucide-react";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { COVERAGE, hasCoverage } from "@/lib/guide";
 import {
   Sidebar,
@@ -35,7 +36,7 @@ const ORDER = ["América", "Europa", "Asia", "África", "Oceanía", "Antártida"
 
 /** Sidebar de la guía (shadcn/ui Sidebar): buscador, filtros, temas y países por continente. */
 export function GuideSidebar() {
-  const { countries, topics, clueCounts, filters, setFilters, query, setQuery, filtered } = useGuide();
+  const { countries, topics, clueCounts, filters, setFilters, query, setQuery, filtered, isAdmin, isReady, status, setStatus } = useGuide();
   const pathname = usePathname();
   const { isMobile, setOpenMobile } = useSidebar();
   const close = () => isMobile && setOpenMobile(false);
@@ -64,6 +65,13 @@ export function GuideSidebar() {
           <Search className="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 opacity-50" />
           <SidebarInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar país…" className="pl-8" />
         </div>
+        {isAdmin && (
+          <ToggleGroup type="single" value={status} onValueChange={(v) => setStatus((v || "all") as typeof status)} variant="outline" size="sm" className="w-full">
+            <ToggleGroupItem value="all" className="flex-1 text-xs">Todos</ToggleGroupItem>
+            <ToggleGroupItem value="pending" className="flex-1 text-xs">Pendientes</ToggleGroupItem>
+            <ToggleGroupItem value="ready" className="flex-1 text-xs">Listos</ToggleGroupItem>
+          </ToggleGroup>
+        )}
       </SidebarHeader>
 
       <SidebarSeparator />
@@ -144,7 +152,11 @@ export function GuideSidebar() {
                                 <Link href={href} onClick={close}>
                                   <Flag code={c.code} className="h-3 w-4 shrink-0" />
                                   <span className="flex-1 truncate">{c.name_es}</span>
-                                  {c.coverage && <span className="size-1.5 shrink-0 rounded-full" style={{ background: COVERAGE[c.coverage].color }} />}
+                                  {isAdmin ? (
+                                    isReady(c.code) ? <CircleCheck className="size-3.5 shrink-0 text-success" /> : <CircleDashed className="size-3.5 shrink-0 text-muted-foreground" />
+                                  ) : (
+                                    c.coverage && <span className="size-1.5 shrink-0 rounded-full" style={{ background: COVERAGE[c.coverage].color }} />
+                                  )}
                                 </Link>
                               </SidebarMenuSubButton>
                             </SidebarMenuSubItem>

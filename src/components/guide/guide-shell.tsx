@@ -4,6 +4,7 @@ import { SidebarInset, SidebarProvider, SidebarTrigger } from "@/components/ui/s
 import { Separator } from "@/components/ui/separator";
 import { useGuide } from "./guide-context";
 import { GuideSidebar } from "./guide-sidebar";
+import { GuideBreadcrumb } from "./guide-breadcrumb";
 
 /** Layout de la guía con el Sidebar de shadcn/ui (en mobile se vuelve un Sheet). */
 export function GuideShell({ children }: { children: React.ReactNode }) {
@@ -19,9 +20,9 @@ export function GuideShell({ children }: { children: React.ReactNode }) {
         <div className="sticky top-(--header-h) z-30 flex h-11 items-center gap-2 border-b bg-background/85 px-4 backdrop-blur-md md:px-6">
           <SidebarTrigger />
           <Separator orientation="vertical" className="h-4" />
-          <span className="text-sm font-semibold">Guía</span>
+          <GuideBreadcrumb />
           {filtered.length !== countries.length && (
-            <span className="ml-auto text-xs text-muted-foreground">{filtered.length} de {countries.length} países</span>
+            <span className="ml-auto hidden shrink-0 text-xs text-muted-foreground sm:inline">{filtered.length} de {countries.length} países</span>
           )}
         </div>
         <div className="mx-auto w-full max-w-6xl px-4 pt-5 pb-10 md:px-6">{children}</div>
