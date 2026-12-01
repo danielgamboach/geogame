@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { feature } from "topojson-client";
-import { geoAlbersUsa, geoBounds, geoConicConformal, geoEqualEarth, geoMercator, geoPath, type GeoProjection } from "d3-geo";
+import { geoAlbersUsa, geoAzimuthalEqualArea, geoBounds, geoConicConformal, geoEqualEarth, geoMercator, geoPath, type GeoProjection } from "d3-geo";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import type { Topology } from "topojson-specification";
 import { Minus, Plus, RotateCcw } from "lucide-react";
@@ -45,9 +45,19 @@ function projectionFor(fc: FeatureCollection, regionsOf?: string): GeoProjection
 export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, regionsOf, box }: Props) {
   const [world, setWorld] = useState(regionsOf ? regionCache.get(regionsOf) ?? null : cache);
   const [hover, setHover] = useState<{ code: string; name: string; x: number; y: number } | null>(null);
-  const [view, setView] = useState({ k: 1, x: 0, y: 0 });
+  const [view, setViewState] = useState({ k: 1, x: 0, y: 0 });
+  const viewRef = useRef(view);
+  const setView = (v: { k: number; x: number; y: number }) => {
+    viewRef.current = v;
+    setViewState(v);
+  };
   const wrap = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ x: number; y: number; vx: number; vy: number; moved: boolean } | null>(null);
+  // Punteros activos (para arrastrar con uno y pellizcar con dos).
+  const pointers = useRef(new Map<number, { x: number; y: number }>());
+  const gesture = useRef<{ start: { k: number; x: number; y: number }; x: number; y: number; dist: number } | null>(null);
+  const moved = useRef(false);
+  const [animate, setAnimate] = useState(false);
+  const [hint, setHint] = useState(false);
   const pointerType = useRef("mouse");
   // En pantallas táctiles no hay hover: el toque fija el país y muestra su info debajo.
   const [pinned, setPinned] = useState<{ code: string; name: string } | null>(null);
@@ -85,7 +95,8 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
       ]),
     };
     const projection = boxShape
-      ? geoEqualEarth().rotate([-(box![0] + box![2]) / 2, 0]).fitExtent([[12, 12], [W - 12, H - 12]], boxShape)
+      ? // Azimutal de áreas iguales centrada en el continente: proporciones correctas, sin estirar los bordes.
+        geoAzimuthalEqualArea().rotate([-(box![0] + box![2]) / 2, -(box![1] + box![3]) / 2]).fitExtent([[12, 12], [W - 12, H - 12]], boxShape)
       : only || regionsOf
       ? projectionFor(fc, regionsOf).fitExtent([[12, 12], [W - 12, H - 12]], fc)
       : geoEqualEarth().fitExtent([[8, 8], [W - 8, H - 8]], { type: "Sphere" });
@@ -94,62 +105,120 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
       .map((f: Feature<Geometry, { name: string }>) => ({ code: String(f.id), name: f.properties?.name ?? String(f.id), d: path(f) ?? "" }));
   }, [world, only, regionsOf, box]);
 
-  function zoom(factor: number, cx = W / 2, cy = H / 2) {
-    setView((v) => {
-      const k = Math.min(12, Math.max(1, v.k * factor));
-      const f = k / v.k;
-      const x = cx - (cx - v.x) * f;
-      const y = cy - (cy - v.y) * f;
-      return clamp({ k, x, y });
-    });
-  }
-
   function clamp(v: { k: number; x: number; y: number }) {
-    const minX = W - W * v.k;
-    const minY = H - H * v.k;
-    return { k: v.k, x: Math.min(0, Math.max(minX, v.x)), y: Math.min(0, Math.max(minY, v.y)) };
+    const k = Math.min(8, Math.max(1, v.k));
+    const minX = W - W * k;
+    const minY = H - H * k;
+    return { k, x: Math.min(0, Math.max(minX, v.x)), y: Math.min(0, Math.max(minY, v.y)) };
   }
 
-  function toSvg(e: { clientX: number; clientY: number }) {
+  /** Zoom alrededor de un punto (coordenadas del SVG), partiendo de una vista base. */
+  function zoomFrom(base: { k: number; x: number; y: number }, k: number, cx: number, cy: number) {
+    const nk = Math.min(8, Math.max(1, k));
+    const f = nk / base.k;
+    return clamp({ k: nk, x: cx - (cx - base.x) * f, y: cy - (cy - base.y) * f });
+  }
+
+  function zoomButton(factor: number) {
+    setAnimate(true);
+    const v = viewRef.current;
+    setView(zoomFrom(v, v.k * factor, W / 2, H / 2));
+  }
+
+  function toSvg(p: { clientX: number; clientY: number } | { x: number; y: number }) {
     const r = wrap.current!.getBoundingClientRect();
-    return { x: ((e.clientX - r.left) / r.width) * W, y: ((e.clientY - r.top) / r.height) * H };
+    const cx = "clientX" in p ? p.clientX : p.x;
+    const cy = "clientY" in p ? p.clientY : p.y;
+    return { x: ((cx - r.left) / r.width) * W, y: ((cy - r.top) / r.height) * H };
+  }
+
+  // Rueda: zoom suave con Ctrl/⌘ (o pellizco de trackpad, que llega con ctrlKey). Sin Ctrl, la página hace scroll.
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    let hintTimer: ReturnType<typeof setTimeout>;
+    const onWheel = (e: WheelEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) {
+        setHint(true);
+        clearTimeout(hintTimer);
+        hintTimer = setTimeout(() => setHint(false), 1200);
+        return;
+      }
+      e.preventDefault();
+      setAnimate(false);
+      const p = toSvg(e);
+      const v = viewRef.current;
+      setView(zoomFrom(v, v.k * Math.exp(-e.deltaY * 0.0025), p.x, p.y));
+    };
+    el.addEventListener("wheel", onWheel, { passive: false });
+    return () => {
+      el.removeEventListener("wheel", onWheel);
+      clearTimeout(hintTimer);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [world]);
+
+  function startGesture() {
+    const pts = [...pointers.current.values()];
+    const mid = pts.length === 2 ? { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 } : pts[0];
+    const dist = pts.length === 2 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) : 0;
+    gesture.current = { start: viewRef.current, x: mid.x, y: mid.y, dist };
   }
 
   return (
     <div className="flex flex-col gap-2">
     <div
       ref={wrap}
-      className={cn("relative touch-none overflow-hidden rounded-2xl border bg-[oklch(0.15_0.03_255)] select-none", className)}
-      onWheel={(e) => {
-        const p = toSvg(e);
-        zoom(e.deltaY < 0 ? 1.25 : 0.8, p.x, p.y);
-      }}
+      className={cn("relative touch-pan-y overflow-hidden rounded-2xl border bg-[oklch(0.15_0.03_255)] select-none", view.k > 1 && "touch-none cursor-grab active:cursor-grabbing", className)}
       onPointerDown={(e) => {
+        if ((e.target as HTMLElement).closest("button")) return;
         pointerType.current = e.pointerType;
-        drag.current = { x: e.clientX, y: e.clientY, vx: view.x, vy: view.y, moved: false };
+        pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        moved.current = false;
+        setAnimate(false);
+        startGesture();
       }}
       onPointerMove={(e) => {
         const r = wrap.current!.getBoundingClientRect();
-        if (drag.current) {
-          const dx = ((e.clientX - drag.current.x) / r.width) * W;
-          const dy = ((e.clientY - drag.current.y) / r.height) * H;
-          if (Math.abs(dx) + Math.abs(dy) > 3) drag.current.moved = true;
-          if (drag.current.moved) setView((v) => clamp({ k: v.k, x: drag.current!.vx + dx, y: drag.current!.vy + dy }));
-        }
         if (hover) setHover((h) => h && { ...h, x: e.clientX - r.left, y: e.clientY - r.top });
+        if (!pointers.current.has(e.pointerId) || !gesture.current) return;
+        pointers.current.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        const g = gesture.current;
+        const pts = [...pointers.current.values()];
+        if (pts.length === 2 && g.dist > 0) {
+          // Pellizco: zoom alrededor del punto medio inicial + desplazamiento del punto medio.
+          moved.current = true;
+          const mid = { x: (pts[0].x + pts[1].x) / 2, y: (pts[0].y + pts[1].y) / 2 };
+          const dist = Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+          const c = toSvg({ x: g.x, y: g.y });
+          const z = zoomFrom(g.start, g.start.k * (dist / g.dist), c.x, c.y);
+          setView(clamp({ k: z.k, x: z.x + ((mid.x - g.x) / r.width) * W, y: z.y + ((mid.y - g.y) / r.height) * H }));
+          return;
+        }
+        const dx = ((e.clientX - g.x) / r.width) * W;
+        const dy = ((e.clientY - g.y) / r.height) * H;
+        if (!moved.current && Math.abs(dx) + Math.abs(dy) < 4) return;
+        // Sin zoom no hay nada que arrastrar: dejamos que la página haga scroll.
+        if (g.start.k === 1) return;
+        moved.current = true;
+        if (!wrap.current!.hasPointerCapture(e.pointerId)) wrap.current!.setPointerCapture(e.pointerId);
+        setView(clamp({ k: g.start.k, x: g.start.x + dx, y: g.start.y + dy }));
       }}
-      onPointerUp={() => {
-        setTimeout(() => (drag.current = null), 0);
+      onPointerUp={(e) => {
+        pointers.current.delete(e.pointerId);
+        if (pointers.current.size > 0) startGesture();
+        else gesture.current = null;
       }}
-      onPointerLeave={() => {
-        drag.current = null;
-        setHover(null);
+      onPointerCancel={(e) => {
+        pointers.current.delete(e.pointerId);
+        gesture.current = null;
       }}
+      onPointerLeave={() => setHover(null)}
     >
       {!world && <div className="aspect-[96/50] w-full animate-pulse" />}
       {world && (
         <svg viewBox={`0 0 ${W} ${H}`} className="block h-auto w-full" role="img" aria-label="Mapa del mundo">
-          <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`}>
+          <g transform={`translate(${view.x} ${view.y}) scale(${view.k})`} className={animate ? "transition-transform duration-300 ease-out" : undefined}>
             {paths.map((p) => (
               <path
                 key={p.code + p.name}
@@ -165,7 +234,7 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
                 }}
                 onPointerLeave={() => setHover(null)}
                 onClick={() => {
-                  if (drag.current?.moved) return;
+                  if (moved.current) return;
                   if (pointerType.current === "mouse") onSelect?.(p.code);
                   else setPinned({ code: p.code, name: p.name });
                 }}
@@ -187,11 +256,20 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
         </div>
       )}
 
+      <div
+        className={cn(
+          "pointer-events-none absolute inset-x-0 top-3 mx-auto w-fit rounded-full bg-popover/90 px-3 py-1.5 text-xs font-semibold shadow-lg backdrop-blur transition-opacity",
+          hint ? "opacity-100" : "opacity-0"
+        )}
+      >
+        Usa Ctrl + rueda (⌘ en Mac) o pellizca para hacer zoom
+      </div>
+
       <div className="absolute right-2 bottom-2 flex flex-col gap-1">
         {[
-          { icon: <Plus className="size-4" />, f: () => zoom(1.5), label: "Acercar" },
-          { icon: <Minus className="size-4" />, f: () => zoom(1 / 1.5), label: "Alejar" },
-          { icon: <RotateCcw className="size-4" />, f: () => setView({ k: 1, x: 0, y: 0 }), label: "Restablecer" },
+          { icon: <Plus className="size-4" />, f: () => zoomButton(1.6), label: "Acercar" },
+          { icon: <Minus className="size-4" />, f: () => zoomButton(1 / 1.6), label: "Alejar" },
+          { icon: <RotateCcw className="size-4" />, f: () => { setAnimate(true); setView({ k: 1, x: 0, y: 0 }); }, label: "Restablecer" },
         ].map((b) => (
           <button
             key={b.label}
