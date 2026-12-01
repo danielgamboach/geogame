@@ -9,6 +9,7 @@ export default async function BulkUploadPage() {
     supabase.from("guide_countries").select("code, name_es, name_en, coverage").order("name_es"),
     supabase.from("guide_topics").select("slug, title").order("sort"),
   ]);
+  const { data: variants } = await supabase.from("guide_variants").select("*").order("sort");
   return (
     <div className="flex flex-col gap-5">
       <div>
@@ -18,7 +19,7 @@ export default async function BulkUploadPage() {
           (por ejemplo <code className="font-mono">alemania.png</code>, <code className="font-mono">germany-5.svg</code> o <code className="font-mono">DE.png</code>). Revisa la tabla y sube todo.
         </p>
       </div>
-      <BulkUpload countries={countries ?? []} topics={topics ?? []} />
+      <BulkUpload countries={countries ?? []} topics={topics ?? []} variants={variants ?? []} />
     </div>
   );
 }

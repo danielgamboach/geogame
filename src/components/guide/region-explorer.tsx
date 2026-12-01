@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { NO_DATA, variantColors, variantOf, type GuideClue } from "@/lib/guide";
+import { NO_DATA, variantColorsFrom, variantOf, type GuideClue, type GuideVariant } from "@/lib/guide";
 import { REGION_NAMES } from "@/data/regions";
 import { cn } from "@/lib/utils";
 import { WorldMap } from "./world-map";
@@ -9,14 +9,14 @@ import { ClueVisual } from "./visuals/visual";
 import { ImagePlaceholder } from "./image-placeholder";
 
 /** Mapa de las regiones de un país coloreado por variante de la pista regional. */
-export function RegionExplorer({ country, clues }: { country: string; clues: GuideClue[] }) {
+export function RegionExplorer({ country, clues, variants = [] }: { country: string; clues: GuideClue[]; variants?: GuideVariant[] }) {
   const names = REGION_NAMES[country] ?? {};
   const byRegion = useMemo(() => {
     const m = new Map<string, GuideClue[]>();
     for (const c of clues) if (c.region) m.set(c.region, [...(m.get(c.region) ?? []), c]);
     return m;
   }, [clues]);
-  const colors = useMemo(() => variantColors(clues.filter((c) => c.region)), [clues]);
+  const colors = useMemo(() => variantColorsFrom(clues.filter((c) => c.region), variants), [clues, variants]);
   const [focus, setFocus] = useState<string | null>(null);
 
   return (

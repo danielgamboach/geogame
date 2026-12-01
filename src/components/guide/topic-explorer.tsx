@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MapPinned } from "lucide-react";
-import { CONTINENT_BOX, CONTINENTS, NO_DATA, variantColors, variantOf, type GuideClue, type GuideCountry } from "@/lib/guide";
+import { CONTINENT_BOX, CONTINENTS, NO_DATA, variantColorsFrom, variantOf, type GuideClue, type GuideVariant, type GuideCountry } from "@/lib/guide";
 import { REGION_NAMES } from "@/data/regions";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -20,7 +20,7 @@ type C = Pick<GuideCountry, "code" | "name_es" | "continent">;
  * Estudio de un tema por continente: el mapa muestra solo el continente,
  * coloreado por variante; el hover muestra la pista; abajo, agrupado por variante.
  */
-export function TopicExplorer({ clues, countries }: { clues: GuideClue[]; countries: C[] }) {
+export function TopicExplorer({ clues, countries, variants = [] }: { clues: GuideClue[]; countries: C[]; variants?: GuideVariant[] }) {
   const router = useRouter();
   const pathname = usePathname();
   const params = useSearchParams();
@@ -40,7 +40,7 @@ export function TopicExplorer({ clues, countries }: { clues: GuideClue[]; countr
 
   const inContinent = useMemo(() => new Set(countries.filter((c) => c.continent === continent).map((c) => c.code)), [countries, continent]);
   const visibleClues = useMemo(() => clues.filter((c) => inContinent.has(c.country_code) && !c.region), [clues, inContinent]);
-  const colors = useMemo(() => variantColors(visibleClues), [visibleClues]);
+  const colors = useMemo(() => variantColorsFrom(visibleClues, variants), [visibleClues, variants]);
   const [focus, setFocus] = useState<string | null>(null);
 
   const countryVariant = (code: string) => {
@@ -51,8 +51,9 @@ export function TopicExplorer({ clues, countries }: { clues: GuideClue[]; countr
   const groups = useMemo(() => {
     const m = new Map<string, GuideClue[]>();
     for (const c of visibleClues) m.set(variantOf(c), [...(m.get(variantOf(c)) ?? []), c]);
-    return [...m.entries()].sort((a, b) => b[1].length - a[1].length);
-  }, [visibleClues]);
+    const order = [...colors.keys()];
+    return [...m.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
+  }, [visibleClues, colors]);
 
   return (
     <div className="flex flex-col gap-4">

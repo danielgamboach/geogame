@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { canRead, getGuideAccess } from "@/lib/guide-server";
-import type { GuideClue, GuideCountry, GuideTopic } from "@/lib/guide";
+import type { GuideClue, GuideCountry, GuideTopic, GuideVariant } from "@/lib/guide";
 import { withSignedImages } from "@/lib/guide-images";
 import { hasRegions } from "@/data/regions";
 import { Flag } from "@/components/guide/flag";
@@ -26,6 +26,8 @@ export default async function CountryTopicRegions({ params }: { params: Promise<
   const c = country as Pick<GuideCountry, "code" | "name_es" | "continent">;
   const t = topic as GuideTopic;
   const signed = await withSignedImages(supabase, (clues ?? []) as GuideClue[]);
+  const { data: variantRows } = await supabase.from("guide_variants").select("*").eq("topic_slug", slug).order("sort");
+  const variants = (variantRows ?? []) as GuideVariant[];
 
   return (
     <div className="flex flex-col gap-5">
@@ -36,8 +38,8 @@ export default async function CountryTopicRegions({ params }: { params: Promise<
           <p className="text-sm text-muted-foreground">Varía por región. Pasa el mouse por el mapa para ver cada una.</p>
         </div>
       </header>
-      <RegionExplorer country={c.code} clues={signed} />
-      {access === "admin" && <ClueForm topic={t.slug} countries={[{ code: c.code, name_es: c.name_es }]} presetCountry={c.code} />}
+      <RegionExplorer country={c.code} clues={signed} variants={variants} />
+      {access === "admin" && <ClueForm topic={t.slug} countries={[{ code: c.code, name_es: c.name_es }]} presetCountry={c.code} variants={variants} />}
       <p className="text-xs text-muted-foreground">
         <Link href={`/guia/pais/${c.code}`} className="underline">Volver a {c.name_es}</Link>
       </p>

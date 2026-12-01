@@ -15,6 +15,8 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { cn } from "@/lib/utils";
+import type { GuideVariant } from "@/lib/guide";
+import { VariantSelect } from "@/components/guide/variant-select";
 
 type Country = { code: string; name_es: string; name_en: string; coverage: string | null };
 type Topic = { slug: string; title: string };
@@ -55,7 +57,8 @@ function guessVariant(filename: string) {
   return m && /\d|franj|linea|línea|amarill|blanc/i.test(m[1]) ? m[1].replace(/[_-]+/g, " ").trim() : "";
 }
 
-export function BulkUpload({ countries, topics }: { countries: Country[]; topics: Topic[] }) {
+export function BulkUpload({ countries, topics, variants }: { countries: Country[]; topics: Topic[]; variants: GuideVariant[] }) {
+  const [catalog, setCatalog] = useState(variants);
   const [topic, setTopic] = useState(topics[0]?.slug ?? "");
   const [rows, setRows] = useState<Row[]>([]);
   const [replace, setReplace] = useState(true);
@@ -64,6 +67,12 @@ export function BulkUpload({ countries, topics }: { countries: Country[]; topics
   const input = useRef<HTMLInputElement>(null);
   const sorted = useMemo(() => [...countries].sort((a, b) => a.name_es.localeCompare(b.name_es, "es")), [countries]);
   const name = (code: string) => countries.find((c) => c.code === code)?.name_es ?? code;
+
+  /** El texto adivinado solo cuenta si coincide con una variante del catálogo del tema. */
+  const matchVariant = (raw: string) => {
+    const n = normalize(raw);
+    return catalog.find((v) => v.topic_slug === topic && normalize(v.label) === n)?.label ?? "";
+  };
 
   function addFiles(list: FileList | File[]) {
     const files = [...list].filter((f) => /^image\/(png|jpe?g|webp|svg\+xml)$/.test(f.type) || /\.(png|jpe?g|webp|svg)$/i.test(f.name));
@@ -75,7 +84,7 @@ export function BulkUpload({ countries, topics }: { countries: Country[]; topics
         preview: URL.createObjectURL(file),
         country: guessCountry(file.name, countries),
         region: NATIONAL,
-        variant: guessVariant(file.name),
+        variant: matchVariant(guessVariant(file.name)),
         title: "",
         status: "idle" as const,
       })),
@@ -220,7 +229,7 @@ export function BulkUpload({ countries, topics }: { countries: Country[]; topics
                         )}
                       </TableCell>
                       <TableCell>
-                        <Input value={r.variant} onChange={(e) => update(r.id, { variant: e.target.value })} placeholder="Ej. 5 franjas" disabled={locked} />
+                        <VariantSelect topic={topic} variants={catalog} value={r.variant} onChange={(v) => update(r.id, { variant: v })} onCreated={(v) => setCatalog((c) => [...c, v])} disabled={locked} />
                       </TableCell>
                       <TableCell>
                         <Input value={r.title} onChange={(e) => update(r.id, { title: e.target.value })} placeholder="Opcional" disabled={locked} />

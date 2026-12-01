@@ -4,7 +4,8 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Plus } from "lucide-react";
 import { toast } from "sonner";
-import type { GuideCountry } from "@/lib/guide";
+import type { GuideCountry, GuideVariant } from "@/lib/guide";
+import { VariantSelect } from "@/components/guide/variant-select";
 import { REGION_NAMES } from "@/data/regions";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -24,11 +25,13 @@ export function ClueForm({
   countries,
   presetCountry,
   compact,
+  variants = [],
 }: {
   topic: string;
   countries: Pick<GuideCountry, "code" | "name_es">[];
   presetCountry?: string;
   compact?: boolean;
+  variants?: GuideVariant[];
 }) {
   const router = useRouter();
   const [code, setCode] = useState(presetCountry ?? "");
@@ -41,6 +44,7 @@ export function ClueForm({
   const [source, setSource] = useState("");
   const [saving, setSaving] = useState(false);
   const regions = REGION_NAMES[code];
+  const [catalog, setCatalog] = useState(variants);
 
   return (
     <form
@@ -109,7 +113,7 @@ export function ClueForm({
         )}
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs text-muted-foreground">Variante (código de color)</Label>
-          <Input placeholder="Ej. 5 franjas, Centro amarillo…" value={variant} onChange={(e) => setVariant(e.target.value)} />
+          <VariantSelect topic={topic} variants={catalog} value={variant} onChange={setVariant} onCreated={(v) => setCatalog((c) => [...c, v])} />
         </div>
         <div className="flex flex-col gap-1.5">
           <Label className="text-xs text-muted-foreground">Título</Label>

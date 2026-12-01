@@ -4,9 +4,10 @@ import { Plus } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
 import { Button } from "@/components/ui/button";
 import { ClueForm } from "../../tema/[slug]/clue-form";
+import type { GuideVariant } from "@/lib/guide";
 
 /** Agregar una pista a este tema desde la ficha del país (solo admin). */
-export function QuickAdd({ topic, country }: { topic: string; country: { code: string; name_es: string } }) {
+export function QuickAdd({ topic, country, variants }: { topic: string; country: { code: string; name_es: string }; variants: GuideVariant[] }) {
   return (
     <Collapsible>
       <CollapsibleTrigger asChild>
@@ -18,6 +19,7 @@ export function QuickAdd({ topic, country }: { topic: string; country: { code: s
           countries={[country]}
           presetCountry={country.code}
           compact
+          variants={variants}
         />
       </CollapsibleContent>
     </Collapsible>

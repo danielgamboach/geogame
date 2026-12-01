@@ -159,3 +159,19 @@ export const CONTINENT_BOX: Record<string, [number, number, number, number]> = {
   "África": [-19, -36, 53, 38],
   "Oceanía": [110, -48, 180, 2],
 };
+
+export type GuideVariant = { id: number; topic_slug: string; label: string; color: string; sort: number };
+
+/** Colores por variante usando el catálogo del tema; lo que no esté en el catálogo cae a la paleta. */
+export function variantColorsFrom(clues: Pick<GuideClue, "variant" | "title">[], catalog: GuideVariant[]) {
+  const base = variantColors(clues);
+  const byLabel = new Map(catalog.map((v) => [v.label, v.color]));
+  const out = new Map<string, { color: string; count: number }>();
+  const order = [...base.keys()].sort((a, b) => {
+    const ia = catalog.findIndex((v) => v.label === a);
+    const ib = catalog.findIndex((v) => v.label === b);
+    return (ia < 0 ? 999 : ia) - (ib < 0 ? 999 : ib);
+  });
+  for (const k of order) out.set(k, { color: byLabel.get(k) ?? base.get(k)!.color, count: base.get(k)!.count });
+  return out;
+}

@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalLink, Map as MapIcon, MapPinned } from "lucide-react";
 import { canRead, getGuideAccess } from "@/lib/guide-server";
-import { COVERAGE, DRIVING, GENS, KIND, variantOf, type GuideClue, type GuideCountry, type GuideTopic } from "@/lib/guide";
+import { COVERAGE, DRIVING, GENS, KIND, type GuideClue, type GuideCountry, type GuideTopic, type GuideVariant } from "@/lib/guide";
 import { withSignedImages } from "@/lib/guide-images";
 import { hasRegions } from "@/data/regions";
 import { Badge } from "@/components/ui/badge";
@@ -29,6 +29,9 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
     supabase.from("guide_clues").select("*").eq("country_code", code).order("sort"),
     supabase.from("guide_topics").select("*").order("sort"),
   ]);
+  const { data: variantRows } = await supabase.from("guide_variants").select("*").order("sort");
+  const variants = (variantRows ?? []) as GuideVariant[];
+  const colorOf = (topic: string, label: string) => variants.find((v) => v.topic_slug === topic && v.label === label)?.color;
   if (!country) notFound();
   const c = country as GuideCountry;
   const signed = await withSignedImages(supabase, (clues ?? []) as GuideClue[]);
@@ -95,7 +98,12 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
                   {t.title}
                   {isAdmin && <Badge variant={done ? "success" : "outline"} className="text-[10px]">{done ? "Listo" : "Pendiente"}</Badge>}
                 </CardTitle>
-                {national[0] && <CardDescription>{variantOf(national[0])}</CardDescription>}
+                {national[0]?.variant && (
+                  <CardDescription className="flex items-center gap-1.5">
+                    <span className="size-2.5 rounded-full" style={{ background: colorOf(t.slug, national[0].variant) ?? "var(--muted-foreground)" }} />
+                    {national[0].variant}
+                  </CardDescription>
+                )}
                 <CardAction className="flex gap-1">
                   {regions && (regional.length > 0 || isAdmin) && (
                     <Button asChild variant="ghost" size="sm"><Link href={`/guia/pais/${c.code}/tema/${t.slug}`}><MapPinned /> Regiones</Link></Button>
@@ -126,7 +134,7 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
                     </div>
                   </div>
                 ))}
-                {isAdmin && <QuickAdd topic={t.slug} country={{ code: c.code, name_es: c.name_es }} />}
+                {isAdmin && <QuickAdd topic={t.slug} country={{ code: c.code, name_es: c.name_es }} variants={variants} />}
               </CardContent>
             </Card>
           );

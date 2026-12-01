@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import { canRead, getGuideAccess } from "@/lib/guide-server";
-import type { GuideClue, GuideCountry, GuideTopic } from "@/lib/guide";
+import type { GuideClue, GuideCountry, GuideTopic, GuideVariant } from "@/lib/guide";
 import { withSignedImages } from "@/lib/guide-images";
 import { TopicIcon } from "@/components/guide/topic-icon";
 import { TopicExplorer } from "@/components/guide/topic-explorer";
@@ -19,6 +19,8 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
     supabase.from("guide_clues").select("*").eq("topic_slug", slug).order("sort"),
     supabase.from("guide_countries").select("code, name_es, continent, coverage").order("name_es"),
   ]);
+  const { data: variantRows } = await supabase.from("guide_variants").select("*").eq("topic_slug", slug).order("sort");
+  const variants = (variantRows ?? []) as GuideVariant[];
   if (!topic) notFound();
   const t = topic as GuideTopic;
   const signed = await withSignedImages(supabase, (clues ?? []) as GuideClue[]);
@@ -35,11 +37,12 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
           {t.description && <p className="text-sm text-muted-foreground">{t.description}</p>}
         </div>
       </header>
-      <TopicExplorer clues={signed} countries={list} />
+      <TopicExplorer clues={signed} countries={list} variants={variants} />
       {access === "admin" && (
         <ClueForm
           topic={t.slug}
           countries={list.filter((c) => c.coverage && c.coverage !== "none")}
+          variants={variants}
         />
       )}
     </div>
