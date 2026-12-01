@@ -136,7 +136,8 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
                         key={v}
                         onMouseEnter={() => setFocus(v)}
                         onMouseLeave={() => setFocus(null)}
-                        className={cn("inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground", focus === v && "text-foreground")}
+onClick={() => setFilters((f) => ({ ...f, variant: f.variant?.includes(v) ? f.variant.filter((x) => x !== v) : [...(f.variant ?? []), v] }))}
+                        className={cn("inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground", (focus === v || filters.variant?.includes(v)) && "font-semibold text-foreground")}
                       >
                         <span className="size-2 rounded-full" style={{ background: color }} />
                         {v}
@@ -238,7 +239,8 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
                     key={v}
                     onMouseEnter={() => setFocus(v)}
                     onMouseLeave={() => setFocus(null)}
-                    className={cn("inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground", focus === v && "text-foreground")}
+onClick={() => setFilters((f) => ({ ...f, variant: f.variant?.includes(v) ? f.variant.filter((x) => x !== v) : [...(f.variant ?? []), v] }))}
+                    className={cn("inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground", (focus === v || filters.variant?.includes(v)) && "font-semibold text-foreground")}
                   >
                     <span className="size-2 rounded-full" style={{ background: color }} />
                     {v}
