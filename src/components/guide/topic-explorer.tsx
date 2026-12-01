@@ -156,7 +156,7 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
               <Link
                 key={cl.id}
                 href={`/guia/pais/${cl.country_code}`}
-                className="group overflow-hidden rounded-xl border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/60"
+                className="group flex flex-col overflow-hidden rounded-xl border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/60"
               >
                 <div className="flex items-center gap-2 p-2.5 text-sm">
                   <Flag code={cl.country_code} className="h-3.5 w-5" />
@@ -173,6 +173,17 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
                     <ImagePlaceholder className="absolute inset-2 h-auto w-auto" />
                   )}
                 </div>
+                {(cl.title || cl.body || propLabels(cl.topic_slug, cl.props).length > 0) && (
+                  <div className="flex flex-col gap-1.5 p-2.5 text-xs">
+                    {cl.title && <div className="text-sm font-semibold">{cl.title}</div>}
+                    {propLabels(cl.topic_slug, cl.props).length > 0 && (
+                      <div className="flex flex-wrap gap-1">
+                        {propLabels(cl.topic_slug, cl.props).map((l) => <Badge key={l} variant="outline" className="text-[10px]">{l}</Badge>)}
+                      </div>
+                    )}
+                    {cl.body && <p className="line-clamp-3 text-muted-foreground">{cl.body}</p>}
+                  </div>
+                )}
               </Link>
             ))}
           </div>
