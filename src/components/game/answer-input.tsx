@@ -20,12 +20,14 @@ type Props = {
   foundIds: string[];
   placeholder: string;
   shakeKey: number;
+  /** Mostrar banderas en la lista (no en el juego de banderas: delataría la respuesta). */
+  showFlags?: boolean;
 };
 
 const MAX = 6;
 
 export const AnswerInput = forwardRef<HTMLInputElement, Props>(function AnswerInput(
-  { value, onChange, onSubmitText, onPick, options, foundIds, placeholder, shakeKey },
+  { value, onChange, onSubmitText, onPick, options, foundIds, placeholder, shakeKey, showFlags = true },
   ref
 ) {
   const [active, setActive] = useState(0);
@@ -127,7 +129,7 @@ export const AnswerInput = forwardRef<HTMLInputElement, Props>(function AnswerIn
                     done && "opacity-50"
                   )}
                 >
-                  <span className="text-2xl leading-none">{s.emoji}</span>
+                  {showFlags && <span className="text-2xl leading-none">{s.emoji}</span>}
                   <span className="flex-1 truncate font-semibold">{s.label}</span>
                   {done ? (
                     <Check className="size-4 text-success" />

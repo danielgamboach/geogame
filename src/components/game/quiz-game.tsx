@@ -261,6 +261,7 @@ export function QuizGame({ kind, locale, t, userId }: { kind: QuizKind; locale: 
             foundIds={[]}
             placeholder={t.typeAnswer}
             shakeKey={shake}
+            showFlags={kind !== "flags"}
             onPick={(o: WorldCountry) => answer(o.code)}
             onSubmitText={(text) => {
               const q = normalize(text);
