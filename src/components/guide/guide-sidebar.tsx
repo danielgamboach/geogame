@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ChevronRight, CircleCheck, CircleDashed, Globe2, Search, SlidersHorizontal } from "lucide-react";
+import { ChevronRight, CircleCheck, CircleDashed, Globe2, Search, SlidersHorizontal, Upload } from "lucide-react";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 import { COVERAGE, hasCoverage } from "@/lib/guide";
 import {
@@ -65,6 +65,15 @@ export function GuideSidebar() {
           <Search className="pointer-events-none absolute top-1/2 left-2 size-4 -translate-y-1/2 opacity-50" />
           <SidebarInput value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Buscar país…" className="pl-8" />
         </div>
+        {isAdmin && (
+          <SidebarMenu>
+            <SidebarMenuItem>
+              <SidebarMenuButton asChild isActive={pathname === "/admin/guia/subir"}>
+                <Link href="/admin/guia/subir" onClick={close}><Upload /> <span>Subir imágenes</span></Link>
+              </SidebarMenuButton>
+            </SidebarMenuItem>
+          </SidebarMenu>
+        )}
         {isAdmin && (
           <ToggleGroup type="single" value={status} onValueChange={(v) => setStatus((v || "all") as typeof status)} variant="outline" size="sm" className="w-full">
             <ToggleGroupItem value="all" className="flex-1 text-xs">Todos</ToggleGroupItem>

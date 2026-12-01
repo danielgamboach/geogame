@@ -30,9 +30,14 @@ export default async function AdminPage() {
     <div className="flex flex-col gap-6 pt-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-3xl font-black tracking-tight">Admin</h1>
+        <div className="flex flex-wrap gap-2">
+        <Link href="/admin/guia/subir" className="rounded-full border bg-card px-3 py-1.5 text-sm font-semibold hover:border-primary">
+          Subir imágenes a la guía
+        </Link>
         <Link href="/admin/guia" className="rounded-full border bg-card px-3 py-1.5 text-sm font-semibold hover:border-primary">
           Accesos a la guía{pendingCount ? ` (${pendingCount})` : ""}
         </Link>
+        </div>
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Tops" value={TOPS.length} />
