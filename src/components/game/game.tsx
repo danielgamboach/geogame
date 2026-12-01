@@ -13,7 +13,9 @@ import { recordLocalPlay } from "@/lib/game/local";
 import { formatTime } from "@/lib/game/format";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { AnswerInput } from "./answer-input";
+import { COUNTRIES } from "@/data/countries";
+import { worldCountries, type WorldCountry } from "@/data/world";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { ResultDialog, type GameResult } from "./result-dialog";
@@ -34,6 +36,12 @@ type Status = "ready" | "playing" | "done";
 
 export function Game({ top, mode, challengeId, challengeDate, locale, t, userId }: Props) {
   const index = useMemo(() => buildIndex(top), [top]);
+  const itemIds = useMemo(() => new Set(top.items.map((i) => i.id)), [top]);
+  // Autocompletado solo en tops de países, con la lista mundial completa.
+  const countryOptions = useMemo(
+    () => (top.items.every((i) => COUNTRIES[i.id]) ? worldCountries(locale) : undefined),
+    [top, locale]
+  );
   const [status, setStatus] = useState<Status>("ready");
   const [found, setFound] = useState<string[]>([]);
   const [lastHit, setLastHit] = useState<string | null>(null);
@@ -120,17 +128,29 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId 
     setTimeout(() => inputRef.current?.focus(), 50);
   }
 
-  function tryAnswer(raw: string, submitted: boolean) {
+  function miss() {
+    setShake((s) => s + 1);
+    setCombo(0);
+  }
+
+  function submitText(raw: string) {
+    if (!raw.trim()) return;
     const id = matchAnswer(index, raw);
-    if (!id) {
-      if (submitted && raw.trim()) {
-        setShake((s) => s + 1);
-        setCombo(0);
-      }
-      return;
+    if (id) hit(id);
+    else miss();
+  }
+
+  function pick(option: WorldCountry) {
+    if (itemIds.has(option.code)) hit(option.code);
+    else {
+      setValue("");
+      miss();
     }
+  }
+
+  function hit(id: string) {
     if (found.includes(id)) {
-      if (submitted) toast(t.already, { duration: 1200 });
+      toast(t.already, { duration: 1200 });
       setValue("");
       return;
     }
@@ -184,24 +204,16 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId 
 
         {status === "playing" ? (
           <div className="relative">
-            <Input
-              key={shake}
+            <AnswerInput
               ref={inputRef}
               value={value}
-              autoFocus
-              autoComplete="off"
-              autoCorrect="off"
-              spellCheck={false}
-              enterKeyHint="send"
+              onChange={setValue}
+              onSubmitText={submitText}
+              onPick={pick}
+              options={countryOptions}
+              foundIds={found}
               placeholder={t.typeAnswer}
-              className={cn("h-14 text-lg font-semibold", shake > 0 && "animate-shake border-destructive")}
-              onChange={(e) => {
-                setValue(e.target.value);
-                tryAnswer(e.target.value, false);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") tryAnswer(value, true);
-              }}
+              shakeKey={shake}
             />
             <AnimatePresence>
               {floating && (
@@ -211,7 +223,7 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId 
                   animate={{ y: -36, opacity: 0 }}
                   transition={{ duration: 0.9 }}
                   onAnimationComplete={() => setFloating(null)}
-                  className="pointer-events-none absolute top-2 right-4 text-lg font-black text-success"
+                  className="pointer-events-none absolute top-2 right-14 text-lg font-black text-success"
                 >
                   +{floating.pts}
                 </motion.span>
