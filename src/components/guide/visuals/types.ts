@@ -39,7 +39,29 @@ export type RoadVisual = {
   edges: { color: "white" | "yellow"; style: LineStyle };
 };
 
-export type Visual = PedestrianVisual | BollardVisual | RoadVisual;
+export type GuardrailVisual = {
+  type: "guardrail";
+  /** A: W redondeada; B: W cuadrada; B_thin: B delgado (escalonado). */
+  profile: "A" | "B" | "B_thin";
+  /** Color(es) del reflector; "a_b" alterna dos colores. "none" o vacío: sin reflector. */
+  reflector?: string;
+  shape?: "rect" | "circle" | "triangle" | "paddle";
+  steel?: "galvanized" | "rusty" | "painted";
+};
+
+export type Visual = PedestrianVisual | BollardVisual | RoadVisual | GuardrailVisual;
+
+/** Visual de la pista: la guardada o, si no hay, la que se deriva de sus propiedades. */
+export function visualOf(cl: { topic_slug: string; visual: Visual | null; props?: Record<string, string> | null }): Visual | null {
+  if (cl.visual) return cl.visual;
+  const p = cl.props;
+  if (cl.topic_slug === "guardarrailes" && p?.profile) {
+    const profile = p.profile === "AB" ? "A" : (p.profile as GuardrailVisual["profile"]);
+    if (!["A", "B", "B_thin"].includes(profile)) return null;
+    return { type: "guardrail", profile, reflector: p.reflector, shape: (p.reflector_shape as GuardrailVisual["shape"]) || undefined };
+  }
+  return null;
+}
 
 export const COLORS: Record<string, string> = {
   white: "#ffffff",

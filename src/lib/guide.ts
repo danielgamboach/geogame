@@ -58,6 +58,15 @@ export const TOPIC_PROPS: Record<string, TopicProp[]> = {
     { key: "figure", label: "Figura", options: { single: "Figura de una sola pieza", separated: "Figura con separaciones" } },
     { key: "hat", label: "Hat club", options: { yes: "Hat club (con sombrero)", no: "Sin sombrero" } },
   ],
+  guardarrailes: [
+    { key: "profile", label: "Perfil", options: { A: "Perfil A (Armco)", B: "Perfil B (Bethlehem)", B_thin: "Perfil B delgado", AB: "Perfiles A y B" } },
+    {
+      key: "reflector",
+      label: "Reflector",
+      options: { red: "Reflector rojo", yellow: "Reflector amarillo", white: "Reflector blanco", orange: "Reflector naranja", orange_red: "Naranja y rojo", white_red: "Blanco y rojo", none: "Sin reflector" },
+    },
+    { key: "reflector_shape", label: "Forma del reflector", options: { rect: "Rectangular", circle: "Circular", triangle: "Triangular", paddle: "Paleta" } },
+  ],
 };
 
 /** Etiquetas legibles de las propiedades definidas de una pista. */

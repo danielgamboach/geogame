@@ -21,11 +21,12 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ClueFilters, FacetList, type Facet, type FilterState } from "./clue-filters";
 
 /** Temas cuyo mapa lleva los filtros como panel lateral (el resto, en un popover). */
-const SIDEBAR_FILTERS = new Set(["cruces-peatonales"]);
+const SIDEBAR_FILTERS = new Set(["cruces-peatonales", "guardarrailes"]);
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { WorldMap } from "./world-map";
 import { Flag } from "./flag";
+import { visualOf } from "@/components/guide/visuals/types";
 import { ClueVisual } from "./visuals/visual";
 import { ImagePlaceholder } from "./image-placeholder";
 
@@ -136,8 +137,13 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
                         key={v}
                         onMouseEnter={() => setFocus(v)}
                         onMouseLeave={() => setFocus(null)}
-onClick={() => setFilters((f) => ({ ...f, variant: f.variant?.includes(v) ? f.variant.filter((x) => x !== v) : [...(f.variant ?? []), v] }))}
-                        className={cn("inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground", (focus === v || filters.variant?.includes(v)) && "font-semibold text-foreground")}
+                        onClick={() =>
+                          setFilters((f) => ({ ...f, variant: f.variant?.includes(v) ? f.variant.filter((x) => x !== v) : [...(f.variant ?? []), v] }))
+                        }
+                        className={cn(
+                          "inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground",
+                          (focus === v || filters.variant?.includes(v)) && "font-semibold text-foreground",
+                        )}
                       >
                         <span className="size-2 rounded-full" style={{ background: color }} />
                         {v}
@@ -196,8 +202,8 @@ onClick={() => setFilters((f) => ({ ...f, variant: f.variant?.includes(v) ? f.va
                               />
                               <span className="truncate">{variantOf(cl)}</span>
                             </span>
-                            {cl.visual ? (
-                              <ClueVisual v={cl.visual} className="mx-auto h-24 w-auto" />
+                            {visualOf(cl) ? (
+                              <ClueVisual v={visualOf(cl)!} className="mx-auto h-24 w-auto" />
                             ) : (
                               cl.image_url && (
                                 // eslint-disable-next-line @next/next/no-img-element
@@ -239,8 +245,13 @@ onClick={() => setFilters((f) => ({ ...f, variant: f.variant?.includes(v) ? f.va
                     key={v}
                     onMouseEnter={() => setFocus(v)}
                     onMouseLeave={() => setFocus(null)}
-onClick={() => setFilters((f) => ({ ...f, variant: f.variant?.includes(v) ? f.variant.filter((x) => x !== v) : [...(f.variant ?? []), v] }))}
-                    className={cn("inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground", (focus === v || filters.variant?.includes(v)) && "font-semibold text-foreground")}
+                    onClick={() =>
+                      setFilters((f) => ({ ...f, variant: f.variant?.includes(v) ? f.variant.filter((x) => x !== v) : [...(f.variant ?? []), v] }))
+                    }
+                    className={cn(
+                      "inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground",
+                      (focus === v || filters.variant?.includes(v)) && "font-semibold text-foreground",
+                    )}
                   >
                     <span className="size-2 rounded-full" style={{ background: color }} />
                     {v}
@@ -299,8 +310,8 @@ onClick={() => setFilters((f) => ({ ...f, variant: f.variant?.includes(v) ? f.va
                           />
                           <span className="truncate">{variantOf(cl)}</span>
                         </span>
-                        {cl.visual ? (
-                          <ClueVisual v={cl.visual} className="mx-auto h-24 w-auto" />
+                        {visualOf(cl) ? (
+                          <ClueVisual v={visualOf(cl)!} className="mx-auto h-24 w-auto" />
                         ) : (
                           cl.image_url && (
                             // eslint-disable-next-line @next/next/no-img-element
@@ -353,8 +364,8 @@ onClick={() => setFilters((f) => ({ ...f, variant: f.variant?.includes(v) ? f.va
                   {regional.has(cl.country_code) && <MapPinned className="ml-auto size-3.5 text-muted-foreground" />}
                 </div>
                 <div className="relative aspect-video overflow-hidden bg-secondary/40">
-                  {cl.visual ? (
-                    <ClueVisual v={cl.visual} className="absolute inset-0 m-auto h-full w-auto p-3" />
+                  {visualOf(cl) ? (
+                    <ClueVisual v={visualOf(cl)!} className="absolute inset-0 m-auto h-full w-auto p-3" />
                   ) : cl.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={cl.image_url} alt="" loading="lazy" className="absolute inset-0 m-auto size-full object-contain p-3" />
