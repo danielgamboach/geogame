@@ -109,6 +109,41 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
     return [...m.entries()].sort((a, b) => order.indexOf(a[0]) - order.indexOf(b[0]));
   }, [visibleClues, colors]);
 
+  // Ejemplo de lo filtrado: la primera pista que coincide y tiene imagen o dibujo.
+  const sample = filtering ? visibleClues.find((c) => visualOf(c) || c.image_url) : undefined;
+  const overlayEl = (
+    <div className="flex flex-col items-start gap-2">
+      <Select value={continent} onValueChange={setContinent}>
+        <SelectTrigger size="sm" className="bg-popover/90 backdrop-blur">
+          <SelectValue />
+        </SelectTrigger>
+        <SelectContent>
+          {CONTINENTS.map((ct) => (
+            <SelectItem key={ct} value={ct} disabled={!available.includes(ct)}>
+              {ct}
+            </SelectItem>
+          ))}
+        </SelectContent>
+      </Select>
+      {sample && (
+        <div className="w-36 overflow-hidden rounded-lg border bg-popover/90 backdrop-blur">
+          <div className="relative aspect-video bg-secondary/40">
+            {visualOf(sample) ? (
+              <ClueVisual v={visualOf(sample)!} className="absolute inset-0 m-auto h-full w-auto p-1.5" />
+            ) : (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={sample.image_url!} alt="" className="absolute inset-0 size-full object-contain p-1.5" />
+            )}
+          </div>
+          <div className="flex items-center gap-1.5 px-2 py-1 text-[10px] text-muted-foreground">
+            <Flag code={sample.country_code} className="h-2.5 w-3.5" />
+            <span className="truncate">Ejemplo · {names.get(sample.country_code)?.name_es}</span>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+
   return (
     <div className="flex flex-col gap-4">
       <div className={cn(sidebar && "lg:hidden")}>
@@ -159,20 +194,7 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
                   </div>
                 )
               }
-              overlay={
-                <Select value={continent} onValueChange={setContinent}>
-                  <SelectTrigger size="sm" className="bg-popover/90 backdrop-blur">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {CONTINENTS.map((ct) => (
-                      <SelectItem key={ct} value={ct} disabled={!available.includes(ct)}>
-                        {ct}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              }
+              overlay={overlayEl}
               highlight={focus ? new Set([...national.entries()].filter(([code]) => countryVariant(code) === focus).map(([c]) => c)) : undefined}
               fill={(code) => {
                 const v = countryVariant(code);
@@ -267,20 +289,7 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
               </div>
             )
           }
-          overlay={
-            <Select value={continent} onValueChange={setContinent}>
-              <SelectTrigger size="sm" className="bg-popover/90 backdrop-blur">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                {CONTINENTS.map((ct) => (
-                  <SelectItem key={ct} value={ct} disabled={!available.includes(ct)}>
-                    {ct}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          }
+          overlay={overlayEl}
           highlight={focus ? new Set([...national.entries()].filter(([code]) => countryVariant(code) === focus).map(([c]) => c)) : undefined}
           fill={(code) => {
             const v = countryVariant(code);
