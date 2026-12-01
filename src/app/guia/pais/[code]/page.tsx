@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { COVERAGE, DRIVING, GENS, KIND, type GuideClue, type GuideCountry, type GuideTopic } from "@/lib/guide";
 import { canRead, getGuideAccess } from "@/lib/guide-server";
 import { withSignedImages } from "@/lib/guide-images";
@@ -32,10 +32,7 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
   const hasShape = /^[A-Z]{2}$/.test(c.code);
 
   return (
-    <div className="mx-auto flex max-w-3xl flex-col gap-6 pt-2">
-      <Link href="/guia" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Guía
-      </Link>
+    <div className="flex max-w-4xl flex-col gap-6">
 
       <header className="flex items-center gap-4">
         <Flag code={c.code} className="h-12 w-16 sm:h-16 sm:w-24" />

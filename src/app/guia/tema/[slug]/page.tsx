@@ -1,6 +1,4 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft } from "lucide-react";
 import { type GuideClue, type GuideCountry, type GuideTopic } from "@/lib/guide";
 import { canRead, getGuideAccess } from "@/lib/guide-server";
 import { withSignedImages } from "@/lib/guide-images";
@@ -27,10 +25,7 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
   const signed = await withSignedImages(supabase, (clues ?? []) as GuideClue[]);
 
   return (
-    <div className="flex flex-col gap-5 pt-2">
-      <Link href="/guia" className="inline-flex items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ArrowLeft className="size-4" /> Guía
-      </Link>
+    <div className="flex flex-col gap-5">
       <header className="flex items-center gap-3">
         <span className="grid size-12 place-items-center rounded-2xl bg-secondary text-primary">
           <TopicIcon name={t.icon} className="size-6" />
