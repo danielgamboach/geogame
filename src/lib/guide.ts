@@ -53,6 +53,7 @@ export const GENS: Record<string, string> = {
   gen3: "Gen 3",
   gen4: "Gen 4",
   lowcam: "Low cam",
+  smallcam: "Small cam",
   shitcam: "Shit cam",
   trekker: "Trekker",
 };
