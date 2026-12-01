@@ -45,6 +45,7 @@
     "eslint-config-next": "^15.5.29",
     "flag-icons": "^7.6.0",
     "i18n-iso-countries": "^7.14.0",
+    "sane-topojson": "^4.0.0",
     "tailwindcss": "^4",
     "topojson-client": "^3.1.0",
     "typescript": "^5",

@@ -1,4 +1,4 @@
-import { BookOpen, Footprints, Milestone, RectangleHorizontal, Route, TriangleAlert, Zap } from "lucide-react";
+import { BookOpen, Car, Footprints, Milestone, Octagon, RectangleHorizontal, Route, Shield, TriangleAlert, Zap } from "lucide-react";
 
 const ICONS = {
   footprints: Footprints,
@@ -7,6 +7,9 @@ const ICONS = {
   "triangle-alert": TriangleAlert,
   "rectangle-horizontal": RectangleHorizontal,
   route: Route,
+  octagon: Octagon,
+  car: Car,
+  shield: Shield,
 };
 
 export function TopicIcon({ name, className = "size-5" }: { name: string | null; className?: string }) {

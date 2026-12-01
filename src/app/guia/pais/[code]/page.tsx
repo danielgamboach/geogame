@@ -1,16 +1,21 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ExternalLink } from "lucide-react";
-import { COVERAGE, DRIVING, GENS, KIND, type GuideClue, type GuideCountry, type GuideTopic } from "@/lib/guide";
+import { ExternalLink, Map as MapIcon, MapPinned } from "lucide-react";
 import { canRead, getGuideAccess } from "@/lib/guide-server";
+import { COVERAGE, DRIVING, GENS, KIND, variantOf, type GuideClue, type GuideCountry, type GuideTopic } from "@/lib/guide";
 import { withSignedImages } from "@/lib/guide-images";
+import { hasRegions } from "@/data/regions";
 import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card, CardAction, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Flag } from "@/components/guide/flag";
 import { TopicIcon } from "@/components/guide/topic-icon";
+import { Breadcrumbs } from "@/components/guide/breadcrumbs";
+import { ClueVisual } from "@/components/guide/visuals/visual";
 import { CountryShape } from "@/components/game/country-shape";
 import { AccessGate } from "../../access-gate";
 import { CountryEditor } from "./country-editor";
-import { ClueVisual } from "@/components/guide/visuals/visual";
+import { QuickAdd } from "./quick-add";
 
 export const dynamic = "force-dynamic";
 
@@ -27,93 +32,115 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
   if (!country) notFound();
   const c = country as GuideCountry;
   const signed = await withSignedImages(supabase, (clues ?? []) as GuideClue[]);
-  const byTopic = new Map<string, GuideClue[]>();
-  for (const cl of signed) byTopic.set(cl.topic_slug, [...(byTopic.get(cl.topic_slug) ?? []), cl]);
-  const hasShape = /^[A-Z]{2}$/.test(c.code);
+  const { data: confusables } = c.confusables.length
+    ? await supabase.from("guide_countries").select("code, name_es").in("code", c.confusables)
+    : { data: [] as { code: string; name_es: string }[] };
+  const isAdmin = access === "admin";
+  const regions = hasRegions(c.code);
+  const continentQ = c.continent ? `?c=${encodeURIComponent(c.continent)}` : "";
 
   return (
-    <div className="flex max-w-4xl flex-col gap-6">
+    <div className="flex flex-col gap-6">
+      <Breadcrumbs items={[{ label: c.continent ?? "País", href: `/guia${continentQ}` }, { label: c.name_es }]} />
 
       <header className="flex items-center gap-4">
-        <Flag code={c.code} className="h-12 w-16 sm:h-16 sm:w-24" />
-        <div className="min-w-0">
+        <Flag code={c.code} className="h-12 w-16 sm:h-14 sm:w-20" />
+        <div className="min-w-0 flex-1">
           <h1 className="text-2xl font-black tracking-tight text-balance sm:text-4xl">{c.name_es}</h1>
           <p className="text-sm text-muted-foreground">{[KIND[c.kind], c.subregion ?? c.continent].filter(Boolean).join(" · ")}</p>
         </div>
+        {/^[A-Z]{2}$/.test(c.code) && <CountryShape code={c.code} className="hidden h-20 w-32 sm:block" />}
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-[1fr_200px]">
-        <dl className="grid grid-cols-2 gap-3">
-          <Fact label="Cobertura">
-            {c.coverage ? (
-              <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-full" style={{ background: COVERAGE[c.coverage].color }} />{COVERAGE[c.coverage].label}</span>
-            ) : "Sin datos"}
-          </Fact>
-          <Fact label="Conduce por la">{c.driving_side ? DRIVING[c.driving_side].label.toLowerCase() : "?"}</Fact>
-          <Fact label="Dominio"><span className="font-mono">{c.tld ?? "—"}</span></Fact>
-          <Fact label="Continente">{c.continent ?? "—"}</Fact>
-          <Fact label="Cámaras" wide>
-            {c.camera_gens.length ? (
-              <span className="flex flex-wrap gap-1">{c.camera_gens.map((g) => <Badge key={g} variant="secondary">{GENS[g] ?? g}</Badge>)}</span>
-            ) : "—"}
-          </Fact>
-          <Fact label="Idiomas" wide>{c.languages.length ? c.languages.join(", ") : "—"}</Fact>
-        </dl>
-        {hasShape && (
-          <div className="hidden place-items-center rounded-2xl border bg-card p-4 sm:grid">
-            <CountryShape code={c.code} className="h-40 w-full" />
-          </div>
-        )}
+      {/* Metas base */}
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+        <Fact label="Cobertura">
+          {c.coverage ? (
+            <span className="inline-flex items-center gap-2"><span className="size-2.5 rounded-full" style={{ background: COVERAGE[c.coverage].color }} />{COVERAGE[c.coverage].label}</span>
+          ) : "Sin datos"}
+        </Fact>
+        <Fact label="Conducción">{c.driving_side ? `Por la ${DRIVING[c.driving_side].label.toLowerCase()}` : "—"}</Fact>
+        <Fact label="Dominio"><span className="font-mono">{c.tld ?? "—"}</span></Fact>
+        <Fact label="Alfabeto">{c.alphabet.length ? c.alphabet.join(", ") : "—"}</Fact>
+        <Fact label="Cámaras" wide>
+          {c.camera_gens.length ? <span className="flex flex-wrap gap-1">{c.camera_gens.map((g) => <Badge key={g} variant="secondary">{GENS[g] ?? g}</Badge>)}</span> : "—"}
+        </Fact>
+        <Fact label="Idiomas" wide>{c.languages.length ? c.languages.join(", ") : "—"}</Fact>
+        <Fact label="Se confunde con" full>
+          {confusables?.length ? (
+            <span className="flex flex-wrap gap-1.5">
+              {confusables.map((x) => (
+                <Link key={x.code} href={`/guia/pais/${x.code}`}>
+                  <Badge variant="outline" className="gap-1.5 py-1 hover:bg-accent"><Flag code={x.code} className="h-3 w-4" />{x.name_es}</Badge>
+                </Link>
+              ))}
+            </span>
+          ) : "—"}
+        </Fact>
       </div>
 
-      {c.notes && <p className="whitespace-pre-line rounded-2xl border bg-card p-4 text-sm leading-relaxed">{c.notes}</p>}
+      {c.notes && <p className="whitespace-pre-line rounded-xl border bg-card p-4 text-sm leading-relaxed">{c.notes}</p>}
 
-      <section className="flex flex-col gap-4">
-        <h2 className="text-sm font-bold tracking-wider text-muted-foreground uppercase">Pistas</h2>
-        {signed.length === 0 && <p className="text-sm text-muted-foreground">Todavía no hay pistas para este país.</p>}
-        {(topics as GuideTopic[] | null)?.filter((t) => byTopic.has(t.slug)).map((t) => (
-          <div key={t.slug} className="flex flex-col gap-2">
-            <Link href={`/guia/tema/${t.slug}`} className="inline-flex items-center gap-2 font-bold hover:text-primary">
-              <TopicIcon name={t.icon} className="size-4" /> {t.title}
-            </Link>
-            <div className="grid gap-3 sm:grid-cols-2">
-              {byTopic.get(t.slug)!.map((cl) => (
-                <article key={cl.id} className="overflow-hidden rounded-xl border bg-card">
-                  {cl.visual && (
-                    <div className="grid place-items-center bg-secondary/40 p-4">
-                      <ClueVisual v={cl.visual} className="h-36 w-auto max-w-full" />
-                    </div>
+      {/* Metas por tema */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {((topics ?? []) as GuideTopic[]).map((t) => {
+          const list = signed.filter((cl) => cl.topic_slug === t.slug);
+          const national = list.filter((cl) => !cl.region);
+          const regional = list.filter((cl) => cl.region);
+          return (
+            <Card key={t.slug} className="gap-4">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 text-base"><TopicIcon name={t.icon} className="size-4 text-primary" />{t.title}</CardTitle>
+                {national[0] && <CardDescription>{variantOf(national[0])}</CardDescription>}
+                <CardAction className="flex gap-1">
+                  {regions && (regional.length > 0 || isAdmin) && (
+                    <Button asChild variant="ghost" size="sm"><Link href={`/guia/pais/${c.code}/tema/${t.slug}`}><MapPinned /> Regiones</Link></Button>
                   )}
-                  {cl.image_url && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img src={cl.image_url} alt={cl.title ?? ""} className="aspect-video w-full object-cover" />
-                  )}
-                  <div className="flex flex-col gap-1 p-3 text-sm">
-                    {cl.title && <h3 className="font-bold">{cl.title}</h3>}
-                    {cl.body && <p className="whitespace-pre-line text-muted-foreground">{cl.body}</p>}
-                    {cl.source_url && (
-                      <a href={cl.source_url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-xs text-primary">
-                        Fuente <ExternalLink className="size-3" />
-                      </a>
-                    )}
+                  <Button asChild variant="ghost" size="sm"><Link href={`/guia/tema/${t.slug}${continentQ}`}><MapIcon /> Mapa</Link></Button>
+                </CardAction>
+              </CardHeader>
+              <CardContent className="flex flex-col gap-3">
+                {national.length === 0 && (
+                  <div className="grid h-28 place-items-center rounded-lg border border-dashed text-xs text-muted-foreground">
+                    {regional.length ? `Varía por región (${regional.length})` : "Sin datos todavía"}
                   </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        ))}
-      </section>
+                )}
+                {national.map((cl) => (
+                  <div key={cl.id} className="flex gap-3">
+                    {(cl.visual || cl.image_url) && (
+                      <div className="grid h-28 w-36 shrink-0 place-items-center rounded-lg bg-secondary/40 p-2">
+                        {cl.visual ? <ClueVisual v={cl.visual} className="h-full w-auto" /> : (
+                          // eslint-disable-next-line @next/next/no-img-element
+                          <img src={cl.image_url!} alt={cl.title ?? ""} className="h-full w-full object-contain" />
+                        )}
+                      </div>
+                    )}
+                    <div className="min-w-0 text-sm">
+                      {cl.title && <div className="font-semibold">{cl.title}</div>}
+                      {cl.body && <p className="text-muted-foreground">{cl.body}</p>}
+                      {cl.source_url && (
+                        <a href={cl.source_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs text-primary">Fuente <ExternalLink className="size-3" /></a>
+                      )}
+                    </div>
+                  </div>
+                ))}
+                {isAdmin && <QuickAdd topic={t.slug} country={{ code: c.code, name_es: c.name_es }} />}
+              </CardContent>
+            </Card>
+          );
+        })}
+      </div>
 
-      {access === "admin" && <CountryEditor country={c} />}
+      {isAdmin && <CountryEditor country={c} />}
     </div>
   );
 }
 
-function Fact({ label, children, wide }: { label: string; children: React.ReactNode; wide?: boolean }) {
+function Fact({ label, children, wide, full }: { label: string; children: React.ReactNode; wide?: boolean; full?: boolean }) {
   return (
-    <div className={wide ? "col-span-2 rounded-xl border bg-card p-3" : "rounded-xl border bg-card p-3"}>
-      <dt className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{label}</dt>
-      <dd className="mt-1 font-semibold">{children}</dd>
+    <div className={full ? "col-span-2 rounded-xl border bg-card p-3 md:col-span-4" : wide ? "col-span-2 rounded-xl border bg-card p-3" : "rounded-xl border bg-card p-3"}>
+      <div className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{label}</div>
+      <div className="mt-1 text-sm font-semibold">{children}</div>
     </div>
   );
 }

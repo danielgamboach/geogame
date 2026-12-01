@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import { feature } from "topojson-client";
-import { geoEqualEarth, geoPath } from "d3-geo";
+import { geoAlbersUsa, geoBounds, geoConicConformal, geoEqualEarth, geoMercator, geoPath, type GeoProjection } from "d3-geo";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import type { Topology } from "topojson-specification";
 import { Minus, Plus, RotateCcw } from "lucide-react";
@@ -17,15 +17,33 @@ type Props = {
   /** Países resaltados (borde brillante). */
   highlight?: Set<string>;
   className?: string;
+  /** Mostrar solo estos códigos (p. ej. un continente). El mapa se encuadra en ellos. */
+  only?: Set<string>;
+  /** Caja [oeste, sur, este, norte] para encuadrar (en vez de ajustarse a las geometrías). */
+  box?: [number, number, number, number];
+  /** Mapa de regiones de un país (EE. UU., Canadá…) en lugar del mundo. */
+  regionsOf?: string;
 };
 
 const W = 960;
 const H = 500;
 let cache: FeatureCollection<Geometry, { name: string }> | null = null;
+const regionCache = new Map<string, FeatureCollection<Geometry, { name: string }>>();
+
+/** Proyección adecuada para un conjunto de geometrías, sin cortes en el antimeridiano. */
+function projectionFor(fc: FeatureCollection, regionsOf?: string): GeoProjection {
+  if (regionsOf === "US") return geoAlbersUsa();
+  if (regionsOf === "CA") return geoConicConformal().rotate([96, 0]).parallels([49, 77]);
+  if (regionsOf) return geoMercator();
+  const [[w], [e]] = geoBounds(fc);
+  const span = (e - w + 360) % 360 || 360;
+  const center = w + span / 2;
+  return geoEqualEarth().rotate([-center, 0]);
+}
 
 /** Mapa del mundo en SVG (Natural Earth 1:50m) con zoom, arrastre y tooltip. */
-export function WorldMap({ fill, tooltip, onSelect, highlight, className }: Props) {
-  const [world, setWorld] = useState(cache);
+export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, regionsOf, box }: Props) {
+  const [world, setWorld] = useState(regionsOf ? regionCache.get(regionsOf) ?? null : cache);
   const [hover, setHover] = useState<{ code: string; name: string; x: number; y: number } | null>(null);
   const [view, setView] = useState({ k: 1, x: 0, y: 0 });
   const wrap = useRef<HTMLDivElement>(null);
@@ -35,23 +53,46 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className }: Prop
   const [pinned, setPinned] = useState<{ code: string; name: string } | null>(null);
 
   useEffect(() => {
-    if (cache) return;
+    if (regionsOf) {
+      if (regionCache.has(regionsOf)) return setWorld(regionCache.get(regionsOf)!);
+      setWorld(null);
+      fetch(`/guide/regions/${regionsOf}.json`)
+        .then((r) => r.json())
+        .then((fc) => {
+          regionCache.set(regionsOf, fc);
+          setWorld(fc);
+        });
+      return;
+    }
+    if (cache) return setWorld(cache);
     fetch("/guide/world.json")
       .then((r) => r.json())
       .then((topo: Topology) => {
         cache = feature(topo, topo.objects.countries) as unknown as FeatureCollection<Geometry, { name: string }>;
         setWorld(cache);
       });
-  }, []);
+  }, [regionsOf]);
 
   const paths = useMemo(() => {
     if (!world) return [];
-    const projection = geoEqualEarth().fitExtent([[8, 8], [W - 8, H - 8]], { type: "Sphere" });
+    const shown = world.features.filter((f) => f.properties?.name !== "Antarctica" && (!only || only.has(String(f.id))));
+    const fc = { type: "FeatureCollection" as const, features: shown };
+    const boxShape = box && {
+      type: "MultiPoint" as const,
+      coordinates: [0, 0.25, 0.5, 0.75, 1].flatMap((t) => [
+        [box[0] + (box[2] - box[0]) * t, box[1]],
+        [box[0] + (box[2] - box[0]) * t, box[3]],
+      ]),
+    };
+    const projection = boxShape
+      ? geoEqualEarth().rotate([-(box![0] + box![2]) / 2, 0]).fitExtent([[12, 12], [W - 12, H - 12]], boxShape)
+      : only || regionsOf
+      ? projectionFor(fc, regionsOf).fitExtent([[12, 12], [W - 12, H - 12]], fc)
+      : geoEqualEarth().fitExtent([[8, 8], [W - 8, H - 8]], { type: "Sphere" });
     const path = geoPath(projection);
-    return world.features
-      .filter((f) => f.properties?.name !== "Antarctica")
-      .map((f: Feature<Geometry, { name: string }>) => ({ code: String(f.id), name: f.properties.name, d: path(f) ?? "" }));
-  }, [world]);
+    return shown
+      .map((f: Feature<Geometry, { name: string }>) => ({ code: String(f.id), name: f.properties?.name ?? String(f.id), d: path(f) ?? "" }));
+  }, [world, only, regionsOf, box]);
 
   function zoom(factor: number, cx = W / 2, cy = H / 2) {
     setView((v) => {

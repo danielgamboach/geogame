@@ -14,7 +14,7 @@ export async function Header() {
     ? (await supabase.from("profiles").select("role").eq("id", user.id).single()).data?.role === "admin"
     : false;
   return (
-    <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:py-4">
+    <header className="sticky top-0 z-40 flex h-14 w-full items-center justify-between gap-2 border-b bg-background/80 px-4 backdrop-blur-md md:px-6">
       <Link href="/" className="group flex items-center gap-2 text-lg font-black tracking-tight">
         <span className="grid size-8 sm:size-9 place-items-center rounded-lg bg-primary text-primary-foreground transition-transform group-hover:rotate-12">
           <Globe2 className="size-5" />

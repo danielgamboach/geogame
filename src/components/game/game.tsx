@@ -206,7 +206,7 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
       <GameTitle top={top} label={label} date={challengeDate} locale={locale} t={t} revealed={status !== "ready"} />
       {/* HUD */}
-      <div className="sticky top-0 z-20 -mx-4 flex flex-col gap-3 border-b bg-background/85 px-4 py-3 backdrop-blur">
+      <div className="sticky top-14 z-20 -mx-4 flex flex-col gap-3 border-b bg-background/85 px-4 py-3 backdrop-blur">
         <div className="flex items-center justify-between gap-3 text-sm">
           <Stat icon={<Timer className="size-4" />} label={t.timeLeft} value={formatTime(status === "ready" ? limitMs : remainingMs)} warn={status === "playing" && remainingMs < 15000} />
           <Stat icon={<Flag className="size-4" />} label={t.found} value={<>{found.length}/{total}{errors > 0 && <span className="ml-1.5 text-sm text-destructive">✕{errors}</span>}</>} />

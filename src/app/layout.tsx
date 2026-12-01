@@ -28,7 +28,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <body className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}>
         <TooltipProvider delayDuration={300}>
         <Header />
-        <main className="mx-auto w-full max-w-5xl px-4 pb-[max(4rem,env(safe-area-inset-bottom))]">{children}</main>
+        <main className="mx-auto w-full max-w-5xl px-4 pt-4 pb-[max(4rem,env(safe-area-inset-bottom))]">{children}</main>
         <Toaster theme="dark" position="top-center" />
         </TooltipProvider>
       </body>

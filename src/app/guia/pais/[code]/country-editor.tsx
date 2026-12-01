@@ -47,6 +47,8 @@ export function CountryEditor({ country }: { country: GuideCountry }) {
             camera_gens: c.camera_gens,
             tld: c.tld || null,
             languages: c.languages,
+            alphabet: c.alphabet,
+            confusables: c.confusables.map((x) => x.toUpperCase()),
             notes: c.notes || null,
             updated_at: new Date().toISOString(),
           })
@@ -86,6 +88,14 @@ export function CountryEditor({ country }: { country: GuideCountry }) {
       <Field label="Idiomas (separados por coma)">
         <Input value={c.languages.join(", ")} onChange={(e) => set("languages", e.target.value.split(",").map((s) => s.trim()).filter(Boolean))} />
       </Field>
+      <div className="grid grid-cols-2 gap-3">
+        <Field label="Alfabeto (separados por coma)">
+          <Input value={c.alphabet.join(", ")} onChange={(e) => set("alphabet", e.target.value.split(",").map((s) => s.trim()).filter(Boolean))} />
+        </Field>
+        <Field label="Confundibles (códigos ISO, ej. SK, PL)">
+          <Input value={c.confusables.join(", ")} onChange={(e) => set("confusables", e.target.value.split(",").map((s) => s.trim()).filter(Boolean))} />
+        </Field>
+      </div>
       <Field label="Notas">
         <Textarea value={c.notes ?? ""} onChange={(e) => set("notes", e.target.value)} rows={4} />
       </Field>

@@ -4,7 +4,7 @@ import { useMemo } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight, Globe2, Search, SlidersHorizontal } from "lucide-react";
-import { COVERAGE } from "@/lib/guide";
+import { COVERAGE, hasCoverage } from "@/lib/guide";
 import {
   Sidebar,
   SidebarContent,
@@ -44,7 +44,7 @@ export function GuideSidebar() {
 
   const grouped = useMemo(() => {
     const m = new Map<string, typeof filtered>();
-    for (const c of filtered) m.set(c.continent ?? "Otros", [...(m.get(c.continent ?? "Otros") ?? []), c]);
+    for (const c of filtered.filter(hasCoverage)) m.set(c.continent ?? "Otros", [...(m.get(c.continent ?? "Otros") ?? []), c]);
     return [...m.entries()].sort((a, b) => ORDER.indexOf(a[0]) - ORDER.indexOf(b[0]));
   }, [filtered]);
 
@@ -119,7 +119,7 @@ export function GuideSidebar() {
         <SidebarGroup>
           <SidebarGroupLabel>
             Países
-            <span className="ml-auto font-mono">{filtered.length}/{countries.length}</span>
+            <span className="ml-auto font-mono">{filtered.filter(hasCoverage).length}/{countries.filter(hasCoverage).length}</span>
           </SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>

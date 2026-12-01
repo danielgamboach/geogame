@@ -1,8 +1,8 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { useRouter } from "next/navigation";
-import { COVERAGE, DRIVING, GENS, LAYERS, NO_DATA, layerValue, legendFor, type Layer } from "@/lib/guide";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { CONTINENT_BOX, CONTINENTS, COVERAGE, DRIVING, GENS, LAYERS, NO_DATA, hasCoverage, layerValue, legendFor, type Layer } from "@/lib/guide";
 import { LayoutGrid, Map as MapIcon } from "lucide-react";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
@@ -21,6 +21,12 @@ export function GuideExplorer() {
   const byCode = useMemo(() => new Map(countries.map((c) => [c.code, c])), [countries]);
   const filteredCodes = useMemo(() => new Set(filtered.map((c) => c.code)), [filtered]);
   const narrowed = filtered.length !== countries.length;
+  const pathname = usePathname();
+  const params = useSearchParams();
+  const continent = params.get("c") && CONTINENTS.includes(params.get("c")!) ? params.get("c")! : "Mundo";
+  const setContinent = (c: string) => router.replace(c === "Mundo" ? pathname : `${pathname}?c=${encodeURIComponent(c)}`, { scroll: false });
+  const only = useMemo(() => (continent === "Mundo" ? undefined : new Set(countries.filter((c) => c.continent === continent).map((c) => c.code))), [countries, continent]);
+  const cards = useMemo(() => filtered.filter((c) => hasCoverage(c) && (!only || only.has(c.code))), [filtered, only]);
 
   const stats = useMemo(
     () => ({
@@ -34,6 +40,11 @@ export function GuideExplorer() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
+        <Tabs value={continent} onValueChange={setContinent} className="order-first w-full">
+          <TabsList className="h-auto flex-wrap">
+            {["Mundo", ...CONTINENTS].map((c) => <TabsTrigger key={c} value={c}>{c}</TabsTrigger>)}
+          </TabsList>
+        </Tabs>
         <Tabs value={view} onValueChange={(v) => setView(v as "map" | "cards")}>
           <TabsList>
             <TabsTrigger value="map"><MapIcon /> Mapa</TabsTrigger>
@@ -52,10 +63,13 @@ export function GuideExplorer() {
       </div>
 
       {view === "cards" ? (
-        <CountryCards countries={filtered} />
+        <CountryCards countries={cards} />
       ) : (
         <>
           <WorldMap
+            key={continent}
+            only={only}
+            box={continent === "Mundo" ? undefined : CONTINENT_BOX[continent]}
             fill={(code) => (narrowed && !filteredCodes.has(code) ? NO_DATA : layerValue(byCode.get(code), layer).color)}
             onSelect={(code) => byCode.has(code) && router.push(`/guia/pais/${code}`)}
             tooltip={(code, name) => {

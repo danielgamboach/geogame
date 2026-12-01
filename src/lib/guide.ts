@@ -15,6 +15,8 @@ export type GuideCountry = {
   lat: number | null;
   lng: number | null;
   notes: string | null;
+  alphabet: string[];
+  confusables: string[];
 };
 
 export type GuideTopic = { slug: string; title: string; description: string | null; icon: string | null; sort: number };
@@ -27,6 +29,8 @@ export type GuideClue = {
   image_url: string | null;
   source_url: string | null;
   visual: Visual | null;
+  region: string | null;
+  variant: string | null;
 };
 
 /* Etiquetas y colores ------------------------------------------------------- */
@@ -115,3 +119,43 @@ export function legendFor(layer: Layer) {
       ];
   }
 }
+
+/* Variantes y código de color ------------------------------------------------ */
+
+/** Paleta categórica (distinguible sobre fondo oscuro). */
+const VARIANT_PALETTE = [
+  "oklch(0.78 0.14 215)", // celeste
+  "oklch(0.72 0.17 25)", // coral
+  "oklch(0.84 0.16 85)", // ámbar
+  "oklch(0.75 0.17 145)", // verde
+  "oklch(0.7 0.19 300)", // violeta
+  "oklch(0.75 0.15 350)", // rosa
+  "oklch(0.8 0.12 180)", // turquesa
+  "oklch(0.7 0.13 55)", // naranja
+  "oklch(0.65 0.1 250)", // azul grisáceo
+];
+
+/** Clave de variante de una pista: variante explícita, si no el título. */
+export const variantOf = (c: Pick<GuideClue, "variant" | "title">) => c.variant || c.title || "Sin variante";
+
+/** Asigna un color estable a cada variante (ordenadas por frecuencia). */
+export function variantColors(clues: Pick<GuideClue, "variant" | "title">[]) {
+  const counts = new Map<string, number>();
+  for (const c of clues) counts.set(variantOf(c), (counts.get(variantOf(c)) ?? 0) + 1);
+  const ordered = [...counts.entries()].sort((a, b) => b[1] - a[1]).map(([k]) => k);
+  return new Map(ordered.map((k, i) => [k, { color: VARIANT_PALETTE[i % VARIANT_PALETTE.length], count: counts.get(k)! }]));
+}
+
+export const CONTINENTS = ["América", "Europa", "Asia", "África", "Oceanía"];
+
+/** Solo países con cobertura se muestran como fichas. */
+export const hasCoverage = (c: Pick<GuideCountry, "coverage">) => c.coverage === "official" || c.coverage === "trekker" || c.coverage === "soon";
+
+/** Encuadre de cada continente para estudiar (lon/lat: oeste, sur, este, norte). */
+export const CONTINENT_BOX: Record<string, [number, number, number, number]> = {
+  "América": [-170, -56, -30, 72],
+  "Europa": [-25, 34, 45, 71],
+  "Asia": [25, -11, 150, 55],
+  "África": [-19, -36, 53, 38],
+  "Oceanía": [110, -48, 180, 2],
+};

@@ -1,0 +1,94 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { NO_DATA, variantColors, variantOf, type GuideClue } from "@/lib/guide";
+import { REGION_NAMES } from "@/data/regions";
+import { cn } from "@/lib/utils";
+import { WorldMap } from "./world-map";
+import { ClueVisual } from "./visuals/visual";
+
+/** Mapa de las regiones de un país coloreado por variante de la pista regional. */
+export function RegionExplorer({ country, clues }: { country: string; clues: GuideClue[] }) {
+  const names = REGION_NAMES[country] ?? {};
+  const byRegion = useMemo(() => {
+    const m = new Map<string, GuideClue[]>();
+    for (const c of clues) if (c.region) m.set(c.region, [...(m.get(c.region) ?? []), c]);
+    return m;
+  }, [clues]);
+  const colors = useMemo(() => variantColors(clues.filter((c) => c.region)), [clues]);
+  const [focus, setFocus] = useState<string | null>(null);
+
+  return (
+    <div className="flex flex-col gap-4">
+      <WorldMap
+        regionsOf={country}
+        fill={(id) => {
+          const c = byRegion.get(id)?.[0];
+          if (!c) return NO_DATA;
+          if (focus && variantOf(c) !== focus) return "oklch(0.32 0.03 255)";
+          return colors.get(variantOf(c))?.color ?? NO_DATA;
+        }}
+        tooltip={(id) => {
+          const c = byRegion.get(id)?.[0];
+          return (
+            <div className="flex w-56 flex-col gap-2">
+              <div className="font-bold">{names[id] ?? id}</div>
+              {c ? (
+                <>
+                  <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
+                    <span className="size-2.5 rounded-full" style={{ background: colors.get(variantOf(c))?.color }} />
+                    {variantOf(c)}
+                  </span>
+                  {c.visual ? <ClueVisual v={c.visual} className="mx-auto h-24 w-auto" /> : c.image_url && (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={c.image_url} alt="" className="aspect-video w-full rounded-lg object-contain" />
+                  )}
+                  {c.body && <div className="line-clamp-3 text-xs text-muted-foreground">{c.body}</div>}
+                </>
+              ) : (
+                <span className="text-xs text-muted-foreground">Sin datos todavía</span>
+              )}
+            </div>
+          );
+        }}
+      />
+      {colors.size > 0 && (
+        <div className="flex flex-wrap gap-2">
+          {[...colors.entries()].map(([v, { color, count }]) => (
+            <button
+              key={v}
+              onMouseEnter={() => setFocus(v)}
+              onMouseLeave={() => setFocus(null)}
+              onClick={() => setFocus((f) => (f === v ? null : v))}
+              className={cn("inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1 text-xs font-semibold", focus === v && "border-foreground")}
+            >
+              <span className="size-3 rounded-full" style={{ background: color }} />
+              {v} <span className="font-mono text-muted-foreground">{count}</span>
+            </button>
+          ))}
+        </div>
+      )}
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
+        {Object.entries(names).sort((a, b) => a[1].localeCompare(b[1], "es")).map(([id, name]) => {
+          const c = byRegion.get(id)?.[0];
+          return (
+            <div key={id} className={cn("flex flex-col overflow-hidden rounded-xl border bg-card", !c && "opacity-50")}>
+              <div className="grid aspect-video place-items-center bg-secondary/40 p-2">
+                {c?.visual ? <ClueVisual v={c.visual} className="h-full w-auto" /> : c?.image_url ? (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img src={c.image_url} alt="" loading="lazy" className="h-full w-full object-contain" />
+                ) : (
+                  <span className="text-xs text-muted-foreground">{c ? c.title : "Sin datos"}</span>
+                )}
+              </div>
+              <div className="flex items-center gap-2 p-2 text-sm">
+                {c && <span className="size-2 shrink-0 rounded-full" style={{ background: colors.get(variantOf(c))?.color }} />}
+                <span className="truncate font-semibold">{name}</span>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
