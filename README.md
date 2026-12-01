@@ -1,36 +1,29 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# GeoGame
 
-## Getting Started
+Trivia geográfica diaria (ES/EN). Next.js 15 + Tailwind v4 + shadcn/ui + Supabase, desplegado en Vercel.
 
-First, run the development server:
+## Modos
+- **Reto diario** (`/play/daily`): mismo top para todos, cambia a las 00:00 UTC.
+- **Reto semanal** (`/play/weekly`): tops difíciles, cambia cada lunes.
+- **Práctica** (`/practice`): cualquier top del catálogo.
+- **Archivo** (`/archive`): retos pasados.
 
+## Agregar un top
+Agrega un objeto en `src/data/tops.ts` (los países salen de `src/data/countries.ts`).
+`difficulty: 3` lo manda al pool semanal; 1 y 2 al diario. Siempre cita la fuente.
+
+## Arquitectura
+- Catálogo en código (rápido, versionado). Supabase guarda `challenges` (programación),
+  `plays` (partidas) y `profiles`. La función `ensure_challenge` crea el reto del periodo
+  eligiendo el top usado hace más tiempo, así el archivo nunca cambia.
+- Invitados juegan sin cuenta (progreso en localStorage). Con sesión (magic link) se
+  guarda en la base y entran al ranking (solo cuenta el primer intento de cada reto).
+- Muro de pago: `src/lib/access.ts` define qué plan necesita cada función y
+  `profiles.plan` (`free` | `plus`). Hoy todo es gratis.
+
+## Desarrollo
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
-
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
-
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Variables en `.env.example`. Migraciones en `supabase/migrations`.
