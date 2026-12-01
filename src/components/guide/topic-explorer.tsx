@@ -82,11 +82,13 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
       ...(TOPIC_PROPS[topic] ?? []).map((p) => ({
         key: p.key,
         label: p.label,
+        swatches: !!p.swatches,
         options: [...Object.entries(p.options), ["_none", "Sin definir"] as [string, string]]
           .map(([value, label]) => ({
             value,
             label,
             count: count(p.key, value),
+            swatch: p.swatches?.[value],
           }))
           .filter((o) => o.count > 0),
       })),

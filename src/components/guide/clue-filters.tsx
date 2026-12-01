@@ -10,7 +10,9 @@ import { Separator } from "@/components/ui/separator";
 export type Facet = {
   key: string;
   label: string;
-  options: { value: string; label: string; count: number; color?: string }[];
+  options: { value: string; label: string; count: number; color?: string; swatch?: string[] }[];
+  /** Mostrar las opciones como círculos de color en vez de una lista. */
+  swatches?: boolean;
 };
 export type FilterState = Record<string, string[]>;
 
@@ -70,19 +72,47 @@ export function FacetList({ facets, value, onChange }: { facets: Facet[]; value:
         <div key={f.key}>
           {i > 0 && <Separator />}
           <div className="px-3 pt-3 pb-1 text-xs font-semibold text-muted-foreground">{f.label}</div>
-          <div className="flex flex-col px-1 pb-2">
-            {f.options.map((o) => {
-              const checked = (value[f.key] ?? []).includes(o.value);
-              return (
-                <label key={o.value} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent">
-                  <Checkbox checked={checked} onCheckedChange={() => toggle(f.key, o.value)} />
-                  {o.color && <span className="size-2.5 shrink-0 rounded-full" style={{ background: o.color }} />}
-                  <span className="flex-1 truncate">{o.label}</span>
-                  <span className="font-mono text-xs text-muted-foreground">{o.count}</span>
-                </label>
-              );
-            })}
-          </div>
+          {f.swatches ? (
+            <div className="flex flex-wrap gap-2 px-3 pt-1 pb-3">
+              {f.options.map((o) => {
+                const checked = (value[f.key] ?? []).includes(o.value);
+                const cols = o.swatch ?? [];
+                return (
+                  <button
+                    key={o.value}
+                    type="button"
+                    title={`${o.label} (${o.count})`}
+                    aria-label={o.label}
+                    aria-pressed={checked}
+                    onClick={() => toggle(f.key, o.value)}
+                    className={`size-7 rounded-full border-2 transition-transform hover:scale-110 ${checked ? "border-primary ring-2 ring-primary/40" : "border-border"}`}
+                    style={{
+                      background:
+                        cols.length === 0
+                          ? "repeating-linear-gradient(135deg, transparent 0 4px, var(--muted) 4px 6px)"
+                          : cols.length === 1
+                            ? cols[0]
+                            : `linear-gradient(135deg, ${cols[0]} 50%, ${cols[1]} 50%)`,
+                    }}
+                  />
+                );
+              })}
+            </div>
+          ) : (
+            <div className="flex flex-col px-1 pb-2">
+              {f.options.map((o) => {
+                const checked = (value[f.key] ?? []).includes(o.value);
+                return (
+                  <label key={o.value} className="flex cursor-pointer items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-accent">
+                    <Checkbox checked={checked} onCheckedChange={() => toggle(f.key, o.value)} />
+                    {o.color && <span className="size-2.5 shrink-0 rounded-full" style={{ background: o.color }} />}
+                    <span className="flex-1 truncate">{o.label}</span>
+                    <span className="font-mono text-xs text-muted-foreground">{o.count}</span>
+                  </label>
+                );
+              })}
+            </div>
+          )}
         </div>
       ))}
       {active > 0 && (

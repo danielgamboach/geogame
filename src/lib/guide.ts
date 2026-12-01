@@ -49,7 +49,7 @@ export const DRIVING: Record<string, { label: string; color: string }> = {
   left: { label: "Izquierda", color: "var(--coral)" },
 };
 
-export type TopicProp = { key: string; label: string; options: Record<string, string> };
+export type TopicProp = { key: string; label: string; options: Record<string, string>; swatches?: Record<string, string[]> };
 
 /** Propiedades extra por tema. Agregar aquí una nueva la muestra en formularios, fichas, hover y chat. */
 export const TOPIC_PROPS: Record<string, TopicProp[]> = {
@@ -64,6 +64,8 @@ export const TOPIC_PROPS: Record<string, TopicProp[]> = {
       key: "reflector",
       label: "Reflector",
       options: { red: "Reflector rojo", yellow: "Reflector amarillo", white: "Reflector blanco", orange: "Reflector naranja", orange_red: "Naranja y rojo", white_red: "Blanco y rojo", none: "Sin reflector" },
+      // Filtro como círculos de color ("Sin reflector" y "Sin definir" quedan rayados).
+      swatches: { red: ["#e01b24"], yellow: ["#f5c800"], white: ["#ffffff"], orange: ["#f08a00"], orange_red: ["#f08a00", "#e01b24"], white_red: ["#ffffff", "#e01b24"], none: [] },
     },
     { key: "reflector_shape", label: "Forma del reflector", options: { rect: "Rectangular", circle: "Circular", triangle: "Triangular", paddle: "Paleta" } },
   ],
