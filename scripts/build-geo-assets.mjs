@@ -2,7 +2,7 @@
 //   public/flags/XX.svg   (desde flag-icons, MIT)
 //   public/shapes/XX.json ({ d, w, h }, desde Natural Earth vía world-atlas, dominio público)
 // Uso: node scripts/build-geo-assets.mjs
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, readdirSync } from "node:fs";
 import { createRequire } from "node:module";
 import { feature } from "topojson-client";
 import { geoArea, geoAzimuthalEqualArea, geoCentroid, geoDistance, geoPath } from "d3-geo";
@@ -17,8 +17,10 @@ const UN = readFileSync(root + "src/data/un-codes.txt", "utf8").trim().split(/\s
 mkdirSync(root + "public/flags", { recursive: true });
 mkdirSync(root + "public/shapes", { recursive: true });
 
-for (const code of UN) {
-  copyFileSync(root + `node_modules/flag-icons/flags/4x3/${code.toLowerCase()}.svg`, root + `public/flags/${code}.svg`);
+// Todas las banderas disponibles (la guía incluye territorios, no solo la ONU).
+for (const file of readdirSync(root + "node_modules/flag-icons/flags/4x3")) {
+  const code = file.replace(".svg", "").toUpperCase();
+  if (/^[A-Z]{2}$/.test(code)) copyFileSync(root + `node_modules/flag-icons/flags/4x3/${file}`, root + `public/flags/${code}.svg`);
 }
 
 function load(res) {

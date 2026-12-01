@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Globe2, LogIn, Shield, UserRound } from "lucide-react";
+import { BookOpen, Globe2, LogIn, Shield, UserRound } from "lucide-react";
 import { getDict } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
@@ -24,6 +24,9 @@ export async function Header() {
       <div className="flex items-center gap-1 sm:gap-2">
         <SoundToggle label={t.sound} />
         <LocaleToggle locale={locale} />
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/guia" aria-label="Guía"><BookOpen /> <span className="hidden sm:inline">Guía</span></Link>
+        </Button>
         {isAdmin && (
           <Button asChild variant="ghost" size="sm">
             <Link href="/admin" aria-label={t.admin}><Shield /> <span className="hidden sm:inline">{t.admin}</span></Link>

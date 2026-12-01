@@ -15,6 +15,7 @@ export default async function AdminPage() {
     supabase.from("profiles").select("*", { count: "exact", head: true }),
     supabase.from("plays").select("*", { count: "exact", head: true }),
   ]);
+  const { count: pendingCount } = await supabase.from("guide_members").select("*", { count: "exact", head: true }).eq("status", "pending");
   const usage = new Map<string, { n: number; last: string }>();
   for (const c of challenges ?? []) {
     const u = usage.get(c.top_slug) ?? { n: 0, last: "" };
@@ -27,7 +28,12 @@ export default async function AdminPage() {
 
   return (
     <div className="flex flex-col gap-6 pt-4">
-      <h1 className="text-3xl font-black tracking-tight">Admin</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="text-3xl font-black tracking-tight">Admin</h1>
+        <Link href="/admin/guia" className="rounded-full border bg-card px-3 py-1.5 text-sm font-semibold hover:border-primary">
+          Accesos a la guía{pendingCount ? ` (${pendingCount})` : ""}
+        </Link>
+      </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
         <Stat label="Tops" value={TOPS.length} />
         <Stat label={`${t.daily} / ${t.weekly}`} value={`${DAILY_POOL.length} / ${WEEKLY_POOL.length}`} />

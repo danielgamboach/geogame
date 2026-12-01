@@ -1,0 +1,15 @@
+import { BookOpen, Footprints, Milestone, RectangleHorizontal, Route, TriangleAlert, Zap } from "lucide-react";
+
+const ICONS = {
+  footprints: Footprints,
+  milestone: Milestone,
+  zap: Zap,
+  "triangle-alert": TriangleAlert,
+  "rectangle-horizontal": RectangleHorizontal,
+  route: Route,
+};
+
+export function TopicIcon({ name, className = "size-5" }: { name: string | null; className?: string }) {
+  const Icon = (name && ICONS[name as keyof typeof ICONS]) || BookOpen;
+  return <Icon className={className} />;
+}

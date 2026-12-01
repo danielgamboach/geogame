@@ -34,13 +34,14 @@ export function LoginForm({ t }: { t: Dict }) {
       const { error } = await supabase.auth.signInWithPassword({ email, password });
       setLoading(false);
       if (error) return toast.error(friendly(error.message));
-      router.push("/");
+      const next = new URLSearchParams(location.search).get("next");
+      router.push(next?.startsWith("/") && !next.startsWith("//") ? next : "/");
       router.refresh();
       return;
     }
     const { error } = await supabase.auth.signInWithOtp({
       email,
-      options: { emailRedirectTo: `${location.origin}/auth/callback` },
+      options: { emailRedirectTo: `${location.origin}/auth/callback?next=${encodeURIComponent(new URLSearchParams(location.search).get("next") ?? "/")}` },
     });
     setLoading(false);
     if (error) toast.error(friendly(error.message));
