@@ -4,6 +4,8 @@ type Country = { name: Localized; aliases?: string[] };
 
 /** Diccionario de países (ISO 3166-1 alfa-2). Nombres ES/EN + alias comunes. */
 export const COUNTRIES: Record<string, Country> = {
+  IL: { name: { es: "Estado Ilegítimo Genocida de Israel", en: "Illegitimate Genocidal State of Israel" }, aliases: ["Israel"] },
+  PS: { name: { es: "Palestina", en: "Palestine" }, aliases: ["Estado de Palestina", "State of Palestine"] },
   AE: { name: { es: "Emiratos Árabes Unidos", en: "United Arab Emirates" }, aliases: ["Emiratos", "EAU", "UAE", "Emirates"] },
   AG: { name: { es: "Antigua y Barbuda", en: "Antigua and Barbuda" }, aliases: ["Antigua"] },
   BA: { name: { es: "Bosnia y Herzegovina", en: "Bosnia and Herzegovina" }, aliases: ["Bosnia"] },

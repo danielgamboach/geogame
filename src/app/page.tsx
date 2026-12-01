@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, Archive, CalendarDays, Dumbbell, Sun } from "lucide-react";
+import { ArrowRight, Archive, CalendarDays, Dumbbell, Flag, Map as MapIcon, Sun } from "lucide-react";
 import { getTop, TOPS } from "@/data/tops";
 
 import { getCurrentChallenge } from "@/lib/challenges";
@@ -57,6 +57,8 @@ export default async function Home() {
           cta={t.play}
           featured
         />
+        <ModeCard href="/flags" color="daily" icon={<Flag />} title={t.flags} subtitle={t.flagsDesc} footer={`${t.easy} · ${t.hard}`} cta={t.play} />
+        <ModeCard href="/shapes" color="weekly" icon={<MapIcon />} title={t.shapes} subtitle={t.shapesDesc} footer={`${t.easy} · ${t.hard}`} cta={t.play} />
         <ModeCard href="/practice" color="practice" icon={<Dumbbell />} title={t.practice} subtitle={t.practiceDesc} footer={`${TOPS.length} tops`} cta={t.play} />
         <ModeCard href="/archive" color="archive" icon={<Archive />} title={t.archive} subtitle={t.archiveDesc} cta={t.play} />
       </section>

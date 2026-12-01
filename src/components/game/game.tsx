@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import type { Locale, Top } from "@/data/types";
 import type { Dict } from "@/lib/i18n/dict";
 import { buildIndex, matchAnswer } from "@/lib/game/match";
-import { COMBO_WINDOW_MS, MAX_COMBO, hitPoints, timeBonus } from "@/lib/game/score";
+import { COMBO_WINDOW_MS, MAX_COMBO, MISS_PENALTY, hitPoints, timeBonus } from "@/lib/game/score";
 import { recordLocalPlay } from "@/lib/game/local";
 import { formatTime } from "@/lib/game/format";
 import { createClient } from "@/lib/supabase/client";
@@ -57,6 +57,10 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
   const [floating, setFloating] = useState<{ key: number; pts: number } | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [result, setResult] = useState<GameResult | null>(null);
+  const [dialogOpen, setDialogOpen] = useState(false);
+  const [errors, setErrors] = useState(0);
+  const errorsRef = useRef(0);
+  errorsRef.current = errors;
   const startedAt = useRef(0);
   const lastHitAt = useRef(0);
   const lastTick = useRef(0);
@@ -77,8 +81,10 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
       const totalScore = finalScore + bonus;
       setScore(totalScore);
       setStatus("done");
-      const r: GameResult = { reason, found: finalFound, score: totalScore, bonus, durationMs: duration };
+      const r: GameResult = { reason, found: finalFound, score: totalScore, bonus, durationMs: duration, errors: errorsRef.current };
       setResult(r);
+      // Primero se ven las respuestas en el tablero, luego el diálogo.
+      setTimeout(() => setDialogOpen(true), reason === "perfect" ? 900 : 2000);
       recordLocalPlay({ mode, slug: top.slug, date: challengeDate, score: totalScore, found: finalFound.length, total });
       if (reason === "perfect") sfx.perfect();
       else sfx.end();
@@ -96,6 +102,7 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
             mode,
             top_slug: top.slug,
             score: totalScore,
+            errors: errorsRef.current,
             found: finalFound.length,
             total,
             duration_ms: duration,
@@ -137,6 +144,8 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
     setElapsed(0);
     setValue("");
     setResult(null);
+    setDialogOpen(false);
+    setErrors(0);
     setStatus("playing");
     sfx.start();
     setTimeout(() => inputRef.current?.focus(), 50);
@@ -144,6 +153,9 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
 
   function miss() {
     sfx.miss();
+    setErrors((e) => e + 1);
+    setScore((s) => Math.max(0, s - MISS_PENALTY));
+    setFloating({ key: Date.now(), pts: -MISS_PENALTY });
     setShake((s) => s + 1);
     setCombo(0);
   }
@@ -197,7 +209,7 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
       <div className="sticky top-0 z-20 -mx-4 flex flex-col gap-3 border-b bg-background/85 px-4 py-3 backdrop-blur">
         <div className="flex items-center justify-between gap-3 text-sm">
           <Stat icon={<Timer className="size-4" />} label={t.timeLeft} value={formatTime(status === "ready" ? limitMs : remainingMs)} warn={status === "playing" && remainingMs < 15000} />
-          <Stat icon={<Flag className="size-4" />} label={t.found} value={`${found.length}/${total}`} />
+          <Stat icon={<Flag className="size-4" />} label={t.found} value={<>{found.length}/{total}{errors > 0 && <span className="ml-1.5 text-sm text-destructive">✕{errors}</span>}</>} />
           <Stat icon={<Trophy className="size-4 text-gold" />} label={t.score} value={<AnimatedNumber value={score} />} />
           <div className="relative w-16 text-right">
             <AnimatePresence>
@@ -241,9 +253,9 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
                   animate={{ y: -36, opacity: 0 }}
                   transition={{ duration: 0.9 }}
                   onAnimationComplete={() => setFloating(null)}
-                  className="pointer-events-none absolute top-2 right-14 text-lg font-black text-success"
+                  className={cn("pointer-events-none absolute top-2 right-14 text-lg font-black", floating.pts > 0 ? "text-success" : "text-destructive")}
                 >
-                  +{floating.pts}
+                  {floating.pts > 0 ? "+" : ""}{floating.pts}
                 </motion.span>
               )}
             </AnimatePresence>
@@ -254,7 +266,7 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
           </Button>
         ) : (
           <div className="flex gap-2">
-            <Button size="lg" className="flex-1" onClick={() => setResult(result)}>
+            <Button size="lg" className="flex-1" onClick={() => setDialogOpen(true)}>
               <Trophy /> {t.result}
             </Button>
             {onNext ? (
@@ -346,8 +358,8 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
       )}
 
       <ResultDialog
-        open={!!result}
-        onOpenChange={(o) => !o && setResult(null)}
+        open={dialogOpen && !!result}
+        onOpenChange={setDialogOpen}
         result={result}
         top={top}
         mode={mode}

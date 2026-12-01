@@ -9,6 +9,8 @@ export const COMBO_WINDOW_MS = 8000;
 export const COMBO_STEP = 25;
 export const MAX_COMBO = 4;
 export const TIME_BONUS_PER_SEC = 3;
+/** Cada error resta puntos (el puntaje nunca baja de 0). */
+export const MISS_PENALTY = 25;
 
 export function hitPoints(combo: number) {
   return POINTS_PER_HIT + COMBO_STEP * (Math.min(combo, MAX_COMBO) - 1);

@@ -11,9 +11,10 @@ import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { formatTime } from "@/lib/game/format";
+import { MISS_PENALTY } from "@/lib/game/score";
 import type { GameMode } from "./game";
 
-export type GameResult = { reason: "perfect" | "time" | "gaveup"; found: string[]; score: number; bonus: number; durationMs: number };
+export type GameResult = { reason: "perfect" | "time" | "gaveup"; found: string[]; score: number; bonus: number; durationMs: number; errors: number };
 
 type Row = { username: string; score: number; found: number; total: number; duration_ms: number; position: number };
 
@@ -81,7 +82,10 @@ export function ResultDialog({
           <Big label={t.found} value={`${result.found.length}/${total}`} />
           <Big label={t.timeLeft} value={formatTime(result.durationMs)} />
         </div>
-        {result.bonus > 0 && <p className="text-center text-sm text-success">+{result.bonus} bonus ⚡</p>}
+        <div className="flex justify-center gap-4 text-sm">
+          {result.bonus > 0 && <span className="text-success">+{result.bonus} bonus ⚡</span>}
+          {result.errors > 0 && <span className="text-destructive">✕ {result.errors} {t.errors} (−{result.errors * MISS_PENALTY})</span>}
+        </div>
 
         <div className="flex flex-wrap justify-center gap-1" aria-hidden>
           {top.items.map((i, k) => (
