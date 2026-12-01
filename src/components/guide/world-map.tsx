@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { feature } from "topojson-client";
 import { geoAlbersUsa, geoAzimuthalEqualArea, geoBounds, geoConicConformal, geoEqualEarth, geoMercator, geoPath, type GeoProjection } from "d3-geo";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
@@ -245,15 +245,9 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
       )}
 
       {hover && (
-        <div
-          className="pointer-events-none absolute z-10 max-w-[22rem] rounded-xl border bg-popover/95 p-3 text-sm shadow-2xl backdrop-blur"
-          style={{
-            left: Math.max(8, Math.min(hover.x + 14, (wrap.current?.clientWidth ?? 0) - 370)),
-            top: hover.y + 14,
-          }}
-        >
+        <HoverCard x={hover.x} y={hover.y} wrap={wrap.current}>
           {tooltip(hover.code, hover.name)}
-        </div>
+        </HoverCard>
       )}
 
       <div
@@ -293,6 +287,44 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
         )}
       </div>
     )}
+    </div>
+  );
+}
+
+/**
+ * Tarjeta flotante junto al puntero. Usa posición fija (no la recorta el mapa)
+ * y se voltea arriba/abajo o izquierda/derecha según el espacio en pantalla.
+ */
+function HoverCard({ x, y, wrap, children }: { x: number; y: number; wrap: HTMLDivElement | null; children: React.ReactNode }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const [pos, setPos] = useState<{ left: number; top: number } | null>(null);
+  const [tick, setTick] = useState(0);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !wrap) return;
+    const r = wrap.getBoundingClientRect();
+    const px = r.left + x;
+    const py = r.top + y;
+    const { width: w, height: h } = el.getBoundingClientRect();
+    const gap = 14;
+    const vw = window.innerWidth;
+    const vh = window.innerHeight;
+    // Debajo si cabe; si no, arriba; si tampoco, donde haya más espacio.
+    let top = py + gap;
+    if (top + h > vh - 8) top = py - gap - h >= 8 ? py - gap - h : Math.max(8, vh - 8 - h);
+    let left = px + gap;
+    if (left + w > vw - 8) left = px - gap - w >= 8 ? px - gap - w : Math.max(8, vw - 8 - w);
+    setPos({ left, top });
+  }, [x, y, wrap, children, tick]);
+  return (
+    <div
+      ref={ref}
+      // Las imágenes cambian el alto al cargar: recalcular.
+      onLoadCapture={() => setTick((t) => t + 1)}
+      className="pointer-events-none fixed z-50 max-w-[22rem] rounded-xl border bg-popover/95 p-3 text-sm shadow-2xl backdrop-blur"
+      style={pos ? { left: pos.left, top: pos.top } : { left: -9999, top: 0 }}
+    >
+      {children}
     </div>
   );
 }
