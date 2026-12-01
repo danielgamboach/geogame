@@ -4,10 +4,24 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MapPinned } from "lucide-react";
-import { CONTINENT_BOX, CONTINENTS, NO_DATA, TOPIC_PROPS, propLabels, variantColorsFrom, variantOf, type GuideClue, type GuideVariant, type GuideCountry } from "@/lib/guide";
+import {
+  CONTINENT_BOX,
+  CONTINENTS,
+  NO_DATA,
+  TOPIC_PROPS,
+  propLabels,
+  variantColorsFrom,
+  variantOf,
+  type GuideClue,
+  type GuideVariant,
+  type GuideCountry,
+} from "@/lib/guide";
 import { REGION_NAMES } from "@/data/regions";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { ClueFilters, type Facet, type FilterState } from "./clue-filters";
+import { ClueFilters, FacetList, type Facet, type FilterState } from "./clue-filters";
+
+/** Temas cuyo mapa lleva los filtros como panel lateral (el resto, en un popover). */
+const SIDEBAR_FILTERS = new Set(["cruces-peatonales"]);
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 import { WorldMap } from "./world-map";
@@ -36,7 +50,7 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
   const regional = useMemo(() => new Set(clues.filter((c) => c.region).map((c) => c.country_code)), [clues]);
 
   const available = CONTINENTS.filter((ct) => clues.some((c) => names.get(c.country_code)?.continent === ct));
-  const continent = params.get("c") && CONTINENTS.includes(params.get("c")!) ? params.get("c")! : available[0] ?? "Europa";
+  const continent = params.get("c") && CONTINENTS.includes(params.get("c")!) ? params.get("c")! : (available[0] ?? "Europa");
   const setContinent = (c: string) => router.replace(`${pathname}?c=${encodeURIComponent(c)}`, { scroll: false });
 
   const inContinent = useMemo(() => new Set(countries.filter((c) => c.continent === continent).map((c) => c.code)), [countries, continent]);
@@ -47,19 +61,32 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
   // Filtros: variante + propiedades del tema.
   const topic = clues[0]?.topic_slug ?? "";
   const [filters, setFilters] = useState<FilterState>({});
-  const valueOf = (c: GuideClue, key: string) => (key === "variant" ? variantOf(c) : c.props?.[key] ?? "_none");
+  const valueOf = (c: GuideClue, key: string) => (key === "variant" ? variantOf(c) : (c.props?.[key] ?? "_none"));
   const matches = (c: GuideClue) => Object.entries(filters).every(([k, vs]) => vs.length === 0 || vs.includes(valueOf(c, k)));
   const filtering = Object.values(filters).some((v) => v.length > 0);
   const visibleClues = useMemo(() => continentClues.filter(matches), [continentClues, filters]); // eslint-disable-line react-hooks/exhaustive-deps
   const facets: Facet[] = useMemo(() => {
     const count = (key: string, v: string) => continentClues.filter((c) => valueOf(c, key) === v).length;
     return [
-      { key: "variant", label: "Variante", options: [...colors.entries()].map(([v, { color, count: n }]) => ({ value: v, label: v, count: n, color })) },
+      {
+        key: "variant",
+        label: "Variante",
+        options: [...colors.entries()].map(([v, { color, count: n }]) => ({
+          value: v,
+          label: v,
+          count: n,
+          color,
+        })),
+      },
       ...(TOPIC_PROPS[topic] ?? []).map((p) => ({
         key: p.key,
         label: p.label,
         options: [...Object.entries(p.options), ["_none", "Sin definir"] as [string, string]]
-          .map(([value, label]) => ({ value, label, count: count(p.key, value) }))
+          .map(([value, label]) => ({
+            value,
+            label,
+            count: count(p.key, value),
+          }))
           .filter((o) => o.count > 0),
       })),
     ].filter((f) => f.options.length > 0);
@@ -69,6 +96,7 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
     const list = national.get(code);
     return list?.length ? variantOf(list[0]) : null;
   };
+  const sidebar = SIDEBAR_FILTERS.has(topic);
   const countryMatches = (code: string) => !filtering || (national.get(code) ?? []).some(matches);
 
   const groups = useMemo(() => {
@@ -80,96 +108,227 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
 
   return (
     <div className="flex flex-col gap-4">
-      <ClueFilters facets={facets} value={filters} onChange={setFilters} />
+      <div className={cn(sidebar && "lg:hidden")}>
+        <ClueFilters facets={facets} value={filters} onChange={setFilters} />
+      </div>
 
-      <WorldMap
-        key={continent}
-        only={inContinent}
-        box={CONTINENT_BOX[continent]}
-        footer={
-          colors.size > 0 && (
-            // Leyenda compacta dentro del mapa; al pasar sobre una variante se resaltan sus países.
-            <div className="flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-popover/85 px-2.5 py-1.5 text-[11px] backdrop-blur">
-              {[...colors.entries()].map(([v, { color }]) => (
-                <button
-                  key={v}
-                  onMouseEnter={() => setFocus(v)}
-                  onMouseLeave={() => setFocus(null)}
-                  className={cn("inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground", focus === v && "text-foreground")}
-                >
-                  <span className="size-2 rounded-full" style={{ background: color }} />
-                  {v}
-                </button>
-              ))}
-              {[...regional].some((c) => inContinent.has(c)) && (
-                <span className="inline-flex items-center gap-1.5 text-muted-foreground">
-                  <span className="size-2 rounded-full" style={{ background: "oklch(0.55 0.05 255)" }} /> Varía por región
-                </span>
-              )}
+      {sidebar ? (
+        // Filtros y mapa como un solo componente: panel a la izquierda (solo en pantallas grandes).
+        <div className="flex lg:overflow-hidden lg:rounded-2xl lg:border">
+          <aside className="relative hidden w-64 shrink-0 border-r bg-card lg:block">
+            <div className="absolute inset-0 overflow-y-auto">
+              <div className="flex items-center justify-between px-3 pt-3 text-sm font-bold">Filtros</div>
+              <FacetList facets={facets} value={filters} onChange={setFilters} />
             </div>
-          )
-        }
-        overlay={
-          <Select value={continent} onValueChange={setContinent}>
-            <SelectTrigger size="sm" className="bg-popover/90 backdrop-blur">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {CONTINENTS.map((ct) => (
-                <SelectItem key={ct} value={ct} disabled={!available.includes(ct)}>
-                  {ct}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        }
-        highlight={focus ? new Set([...national.entries()].filter(([code]) => countryVariant(code) === focus).map(([c]) => c)) : undefined}
-        fill={(code) => {
-          const v = countryVariant(code);
-          if (!v) return regional.has(code) ? "oklch(0.55 0.05 255)" : NO_DATA;
-          if ((focus && v !== focus) || !countryMatches(code)) return "oklch(0.32 0.03 255)";
-          return colors.get(v)?.color ?? NO_DATA;
-        }}
-        onSelect={(code) => names.has(code) && router.push(`/guia/pais/${code}`)}
-        tooltip={(code, name) => {
-          const list = national.get(code);
-          const first = list?.[0];
-          return (
-            <div className={cn("flex flex-col gap-2", (list?.length ?? 0) > 1 ? "w-80 max-w-full" : "w-56 max-w-full")}>
-              <div className="flex items-center gap-2 font-bold">
-                <Flag code={code} className="h-4 w-6" />
-                {names.get(code)?.name_es ?? name}
-              </div>
-              {first ? (
-                // Todas las pistas del país (p. ej. dos señales distintas), no solo la primera.
-                <div className={cn("grid gap-2", list!.length > 1 && "grid-cols-2")}>
-                  {list!.map((cl) => (
-                    <div key={cl.id} className="flex min-w-0 flex-col gap-1.5 overflow-hidden">
-                      <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
-                        <span className="size-2.5 shrink-0 rounded-full" style={{ background: colors.get(variantOf(cl))?.color }} />
-                        <span className="truncate">{variantOf(cl)}</span>
+          </aside>
+          <div className="min-w-0 flex-1">
+            <WorldMap
+              className={sidebar ? "lg:rounded-none lg:border-0" : undefined}
+              key={continent}
+              only={inContinent}
+              box={CONTINENT_BOX[continent]}
+              footer={
+                colors.size > 0 && (
+                  // Leyenda compacta dentro del mapa; al pasar sobre una variante se resaltan sus países.
+                  <div className="flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-popover/85 px-2.5 py-1.5 text-[11px] backdrop-blur">
+                    {[...colors.entries()].map(([v, { color }]) => (
+                      <button
+                        key={v}
+                        onMouseEnter={() => setFocus(v)}
+                        onMouseLeave={() => setFocus(null)}
+                        className={cn("inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground", focus === v && "text-foreground")}
+                      >
+                        <span className="size-2 rounded-full" style={{ background: color }} />
+                        {v}
+                      </button>
+                    ))}
+                    {[...regional].some((c) => inContinent.has(c)) && (
+                      <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                        <span className="size-2 rounded-full" style={{ background: "oklch(0.55 0.05 255)" }} /> Varía por región
                       </span>
-                      {cl.visual ? <ClueVisual v={cl.visual} className="mx-auto h-24 w-auto" /> : cl.image_url && (
-                        // eslint-disable-next-line @next/next/no-img-element
-                        <img src={cl.image_url} alt="" className="aspect-video max-h-40 w-full rounded-lg object-contain" />
-                      )}
-                      {propLabels(cl.topic_slug, cl.props).map((l) => <span key={l} className="text-[10px] leading-tight text-muted-foreground">{l}</span>)}
-                      {list!.length === 1 && cl.body && <div className="line-clamp-3 text-xs text-muted-foreground">{cl.body}</div>}
+                    )}
+                  </div>
+                )
+              }
+              overlay={
+                <Select value={continent} onValueChange={setContinent}>
+                  <SelectTrigger size="sm" className="bg-popover/90 backdrop-blur">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {CONTINENTS.map((ct) => (
+                      <SelectItem key={ct} value={ct} disabled={!available.includes(ct)}>
+                        {ct}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              }
+              highlight={focus ? new Set([...national.entries()].filter(([code]) => countryVariant(code) === focus).map(([c]) => c)) : undefined}
+              fill={(code) => {
+                const v = countryVariant(code);
+                if (!v) return regional.has(code) ? "oklch(0.55 0.05 255)" : NO_DATA;
+                if ((focus && v !== focus) || !countryMatches(code)) return "oklch(0.32 0.03 255)";
+                return colors.get(v)?.color ?? NO_DATA;
+              }}
+              onSelect={(code) => names.has(code) && router.push(`/guia/pais/${code}`)}
+              tooltip={(code, name) => {
+                const list = national.get(code);
+                const first = list?.[0];
+                return (
+                  <div className={cn("flex flex-col gap-2", (list?.length ?? 0) > 1 ? "w-80 max-w-full" : "w-56 max-w-full")}>
+                    <div className="flex items-center gap-2 font-bold">
+                      <Flag code={code} className="h-4 w-6" />
+                      {names.get(code)?.name_es ?? name}
                     </div>
-                  ))}
+                    {first ? (
+                      // Todas las pistas del país (p. ej. dos señales distintas), no solo la primera.
+                      <div className={cn("grid gap-2", list!.length > 1 && "grid-cols-2")}>
+                        {list!.map((cl) => (
+                          <div key={cl.id} className="flex min-w-0 flex-col gap-1.5 overflow-hidden">
+                            <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
+                              <span
+                                className="size-2.5 shrink-0 rounded-full"
+                                style={{
+                                  background: colors.get(variantOf(cl))?.color,
+                                }}
+                              />
+                              <span className="truncate">{variantOf(cl)}</span>
+                            </span>
+                            {cl.visual ? (
+                              <ClueVisual v={cl.visual} className="mx-auto h-24 w-auto" />
+                            ) : (
+                              cl.image_url && (
+                                // eslint-disable-next-line @next/next/no-img-element
+                                <img src={cl.image_url} alt="" className="aspect-video max-h-40 w-full rounded-lg object-contain" />
+                              )
+                            )}
+                            {propLabels(cl.topic_slug, cl.props).map((l) => (
+                              <span key={l} className="text-[10px] leading-tight text-muted-foreground">
+                                {l}
+                              </span>
+                            ))}
+                            {list!.length === 1 && cl.body && <div className="line-clamp-3 text-xs text-muted-foreground">{cl.body}</div>}
+                          </div>
+                        ))}
+                      </div>
+                    ) : regional.has(code) ? (
+                      <span className="text-xs text-muted-foreground">Varía por región. Toca para ver el país.</span>
+                    ) : (
+                      <span className="text-xs text-muted-foreground">Sin datos todavía</span>
+                    )}
+                  </div>
+                );
+              }}
+            />
+          </div>
+        </div>
+      ) : (
+        <WorldMap
+          className={sidebar ? "lg:rounded-none lg:border-0" : undefined}
+          key={continent}
+          only={inContinent}
+          box={CONTINENT_BOX[continent]}
+          footer={
+            colors.size > 0 && (
+              // Leyenda compacta dentro del mapa; al pasar sobre una variante se resaltan sus países.
+              <div className="flex flex-wrap gap-x-3 gap-y-1 rounded-lg bg-popover/85 px-2.5 py-1.5 text-[11px] backdrop-blur">
+                {[...colors.entries()].map(([v, { color }]) => (
+                  <button
+                    key={v}
+                    onMouseEnter={() => setFocus(v)}
+                    onMouseLeave={() => setFocus(null)}
+                    className={cn("inline-flex items-center gap-1.5 text-muted-foreground hover:text-foreground", focus === v && "text-foreground")}
+                  >
+                    <span className="size-2 rounded-full" style={{ background: color }} />
+                    {v}
+                  </button>
+                ))}
+                {[...regional].some((c) => inContinent.has(c)) && (
+                  <span className="inline-flex items-center gap-1.5 text-muted-foreground">
+                    <span className="size-2 rounded-full" style={{ background: "oklch(0.55 0.05 255)" }} /> Varía por región
+                  </span>
+                )}
+              </div>
+            )
+          }
+          overlay={
+            <Select value={continent} onValueChange={setContinent}>
+              <SelectTrigger size="sm" className="bg-popover/90 backdrop-blur">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                {CONTINENTS.map((ct) => (
+                  <SelectItem key={ct} value={ct} disabled={!available.includes(ct)}>
+                    {ct}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          }
+          highlight={focus ? new Set([...national.entries()].filter(([code]) => countryVariant(code) === focus).map(([c]) => c)) : undefined}
+          fill={(code) => {
+            const v = countryVariant(code);
+            if (!v) return regional.has(code) ? "oklch(0.55 0.05 255)" : NO_DATA;
+            if ((focus && v !== focus) || !countryMatches(code)) return "oklch(0.32 0.03 255)";
+            return colors.get(v)?.color ?? NO_DATA;
+          }}
+          onSelect={(code) => names.has(code) && router.push(`/guia/pais/${code}`)}
+          tooltip={(code, name) => {
+            const list = national.get(code);
+            const first = list?.[0];
+            return (
+              <div className={cn("flex flex-col gap-2", (list?.length ?? 0) > 1 ? "w-80 max-w-full" : "w-56 max-w-full")}>
+                <div className="flex items-center gap-2 font-bold">
+                  <Flag code={code} className="h-4 w-6" />
+                  {names.get(code)?.name_es ?? name}
                 </div>
-              ) : regional.has(code) ? (
-                <span className="text-xs text-muted-foreground">Varía por región. Toca para ver el país.</span>
-              ) : (
-                <span className="text-xs text-muted-foreground">Sin datos todavía</span>
-              )}
-            </div>
-          );
-        }}
-      />
+                {first ? (
+                  // Todas las pistas del país (p. ej. dos señales distintas), no solo la primera.
+                  <div className={cn("grid gap-2", list!.length > 1 && "grid-cols-2")}>
+                    {list!.map((cl) => (
+                      <div key={cl.id} className="flex min-w-0 flex-col gap-1.5 overflow-hidden">
+                        <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
+                          <span
+                            className="size-2.5 shrink-0 rounded-full"
+                            style={{
+                              background: colors.get(variantOf(cl))?.color,
+                            }}
+                          />
+                          <span className="truncate">{variantOf(cl)}</span>
+                        </span>
+                        {cl.visual ? (
+                          <ClueVisual v={cl.visual} className="mx-auto h-24 w-auto" />
+                        ) : (
+                          cl.image_url && (
+                            // eslint-disable-next-line @next/next/no-img-element
+                            <img src={cl.image_url} alt="" className="aspect-video max-h-40 w-full rounded-lg object-contain" />
+                          )
+                        )}
+                        {propLabels(cl.topic_slug, cl.props).map((l) => (
+                          <span key={l} className="text-[10px] leading-tight text-muted-foreground">
+                            {l}
+                          </span>
+                        ))}
+                        {list!.length === 1 && cl.body && <div className="line-clamp-3 text-xs text-muted-foreground">{cl.body}</div>}
+                      </div>
+                    ))}
+                  </div>
+                ) : regional.has(code) ? (
+                  <span className="text-xs text-muted-foreground">Varía por región. Toca para ver el país.</span>
+                ) : (
+                  <span className="text-xs text-muted-foreground">Sin datos todavía</span>
+                )}
+              </div>
+            );
+          }}
+        />
+      )}
 
       {groups.length === 0 && (
-        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">{filtering ? "Ninguna pista coincide con los filtros." : `No hay pistas de este tema en ${continent} todavía.`}</p>
+        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">
+          {filtering ? "Ninguna pista coincide con los filtros." : `No hay pistas de este tema en ${continent} todavía.`}
+        </p>
       )}
 
       {groups.map(([variant, list]) => (
@@ -206,7 +365,11 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
                     {cl.title && <div className="text-sm font-semibold">{cl.title}</div>}
                     {propLabels(cl.topic_slug, cl.props).length > 0 && (
                       <div className="flex flex-wrap gap-1">
-                        {propLabels(cl.topic_slug, cl.props).map((l) => <Badge key={l} variant="outline" className="text-[10px]">{l}</Badge>)}
+                        {propLabels(cl.topic_slug, cl.props).map((l) => (
+                          <Badge key={l} variant="outline" className="text-[10px]">
+                            {l}
+                          </Badge>
+                        ))}
                       </div>
                     )}
                     {cl.body && <p className="line-clamp-3 text-muted-foreground">{cl.body}</p>}
@@ -222,13 +385,15 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
         <section className="flex flex-col gap-2">
           <h3 className="text-sm font-bold">Por región</h3>
           <div className="flex flex-wrap gap-2">
-            {[...regional].filter((c) => inContinent.has(c)).map((code) => (
-              <Link key={code} href={`${pathname.replace("/guia/tema/", `/guia/pais/${code}/tema/`)}`}>
-                <Badge variant="outline" className="gap-1.5 py-1">
-                  <Flag code={code} className="h-3 w-4" /> {names.get(code)?.name_es} · {Object.keys(REGION_NAMES[code] ?? {}).length} regiones
-                </Badge>
-              </Link>
-            ))}
+            {[...regional]
+              .filter((c) => inContinent.has(c))
+              .map((code) => (
+                <Link key={code} href={`${pathname.replace("/guia/tema/", `/guia/pais/${code}/tema/`)}`}>
+                  <Badge variant="outline" className="gap-1.5 py-1">
+                    <Flag code={code} className="h-3 w-4" /> {names.get(code)?.name_es} · {Object.keys(REGION_NAMES[code] ?? {}).length} regiones
+                  </Badge>
+                </Link>
+              ))}
           </div>
         </section>
       )}
