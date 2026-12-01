@@ -4,18 +4,25 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Search } from "lucide-react";
-import { COVERAGE, DRIVING, GENS, LAYERS, layerValue, legendFor, type GuideCountry, type GuideTopic, type Layer } from "@/lib/guide";
+import { COVERAGE, DRIVING, GENS, LAYERS, NO_DATA, layerValue, legendFor, type GuideCountry, type GuideTopic, type Layer } from "@/lib/guide";
 import { normalize } from "@/lib/game/match";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
 import { WorldMap } from "./world-map";
 import { Flag } from "./flag";
 import { TopicIcon } from "./topic-icon";
+import { CountryCards } from "./country-cards";
+import { CountryFilters, EMPTY_FILTERS, isFiltering, matches, type Filters } from "./country-filters";
 
 export function GuideExplorer({ countries, topics, clueCounts }: { countries: GuideCountry[]; topics: GuideTopic[]; clueCounts: Record<string, number> }) {
   const router = useRouter();
   const [layer, setLayer] = useState<Layer>("coverage");
   const [q, setQ] = useState("");
+  const [view, setView] = useState<"map" | "cards">("map");
+  const [filters, setFilters] = useState<Filters>(EMPTY_FILTERS);
+  const continents = useMemo(() => [...new Set(countries.map((c) => c.continent).filter(Boolean))].sort() as string[], [countries]);
+  const filtered = useMemo(() => countries.filter((c) => matches(c, filters)), [countries, filters]);
+  const filteredCodes = useMemo(() => new Set(filtered.map((c) => c.code)), [filtered]);
   const byCode = useMemo(() => new Map(countries.map((c) => [c.code, c])), [countries]);
 
   const results = useMemo(() => {
@@ -27,11 +34,12 @@ export function GuideExplorer({ countries, topics, clueCounts }: { countries: Gu
   }, [q, countries]);
 
   const stats = useMemo(() => {
+    const countries = filtered;
     const official = countries.filter((c) => c.coverage === "official").length;
     const trekker = countries.filter((c) => c.coverage === "trekker").length;
     const left = countries.filter((c) => c.driving_side === "left").length;
     return { official, trekker, left };
-  }, [countries]);
+  }, [filtered]);
 
   return (
     <div className="flex flex-col gap-5">
@@ -54,6 +62,34 @@ export function GuideExplorer({ countries, topics, clueCounts }: { countries: Gu
         )}
       </div>
 
+      <div className="flex items-center justify-between gap-2">
+        <div className="inline-flex rounded-full border bg-card p-1">
+          {([["map", "Mapa"], ["cards", "Fichas"]] as const).map(([k, l]) => (
+            <button
+              key={k}
+              onClick={() => setView(k)}
+              className={cn("rounded-full px-4 py-1.5 text-sm font-semibold", view === k ? "bg-primary text-primary-foreground" : "text-muted-foreground")}
+            >
+              {l}
+            </button>
+          ))}
+        </div>
+        <span className="text-xs text-muted-foreground">{filtered.length} de {countries.length}</span>
+      </div>
+
+      <details className="group rounded-2xl border bg-card/50 p-3" open={isFiltering(filters) || undefined}>
+        <summary className="cursor-pointer list-none text-sm font-semibold">
+          Filtros {isFiltering(filters) && <span className="text-primary">· activos</span>}
+        </summary>
+        <div className="pt-3">
+          <CountryFilters value={filters} onChange={setFilters} continents={continents} />
+        </div>
+      </details>
+
+      {view === "cards" && <CountryCards countries={filtered} />}
+
+      {view === "map" && (
+      <>
       {/* Capas */}
       <div className="flex flex-wrap items-center gap-2">
         {LAYERS.map((l) => (
@@ -71,7 +107,7 @@ export function GuideExplorer({ countries, topics, clueCounts }: { countries: Gu
       </div>
 
       <WorldMap
-        fill={(code) => layerValue(byCode.get(code), layer).color}
+        fill={(code) => (isFiltering(filters) && !filteredCodes.has(code) ? NO_DATA : layerValue(byCode.get(code), layer).color)}
         onSelect={(code) => byCode.has(code) && router.push(`/guia/pais/${code}`)}
         tooltip={(code, name) => {
           const c = byCode.get(code);
@@ -116,6 +152,9 @@ export function GuideExplorer({ countries, topics, clueCounts }: { countries: Gu
           </span>
         ))}
       </div>
+
+      </>
+      )}
 
       <div className="grid grid-cols-3 gap-3">
         <Stat label="Con cobertura" value={stats.official} />

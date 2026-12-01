@@ -10,6 +10,7 @@ import { TopicIcon } from "@/components/guide/topic-icon";
 import { CountryShape } from "@/components/game/country-shape";
 import { AccessGate } from "../../access-gate";
 import { CountryEditor } from "./country-editor";
+import { ClueVisual } from "@/components/guide/visuals/visual";
 
 export const dynamic = "force-dynamic";
 
@@ -81,6 +82,11 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
             <div className="grid gap-3 sm:grid-cols-2">
               {byTopic.get(t.slug)!.map((cl) => (
                 <article key={cl.id} className="overflow-hidden rounded-xl border bg-card">
+                  {cl.visual && (
+                    <div className="grid place-items-center bg-secondary/40 p-4">
+                      <ClueVisual v={cl.visual} className="h-36 w-auto max-w-full" />
+                    </div>
+                  )}
                   {cl.image_url && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={cl.image_url} alt={cl.title ?? ""} className="aspect-video w-full object-cover" />

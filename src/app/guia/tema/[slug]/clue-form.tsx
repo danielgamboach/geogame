@@ -8,9 +8,11 @@ import type { GuideCountry } from "@/lib/guide";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { VisualBuilder } from "@/components/guide/visuals/visual-builder";
+import type { Visual } from "@/components/guide/visuals/types";
 
 /** Agregar una pista a un tema (solo admin). La imagen va al bucket privado "guide". */
-export function ClueForm({ topic, countries }: { topic: string; countries: Pick<GuideCountry, "code" | "name_es">[] }) {
+export function ClueForm({ topic, countries, defaultVisual }: { topic: string; countries: Pick<GuideCountry, "code" | "name_es">[]; defaultVisual?: Visual | null }) {
   const router = useRouter();
   const [code, setCode] = useState("");
   const [title, setTitle] = useState("");
@@ -19,6 +21,7 @@ export function ClueForm({ topic, countries }: { topic: string; countries: Pick<
   const [imageUrl, setImageUrl] = useState("");
   const [source, setSource] = useState("");
   const [saving, setSaving] = useState(false);
+  const [visual, setVisual] = useState<Visual | null>(defaultVisual ?? null);
 
   return (
     <form
@@ -46,6 +49,7 @@ export function ClueForm({ topic, countries }: { topic: string; countries: Pick<
           body: body.trim() || null,
           image_url: image,
           source_url: source.trim() || null,
+          visual,
         });
         setSaving(false);
         if (error) return toast.error(error.message);
@@ -64,6 +68,7 @@ export function ClueForm({ topic, countries }: { topic: string; countries: Pick<
       </select>
       <Input placeholder="Título (ej. Franjas amarillas y blancas)" value={title} onChange={(e) => setTitle(e.target.value)} />
       <textarea placeholder="Descripción" value={body} onChange={(e) => setBody(e.target.value)} rows={3} className="w-full rounded-md border border-input bg-input/40 px-3 py-2 text-base outline-none focus-visible:border-ring" />
+      <VisualBuilder value={visual} onChange={setVisual} />
       <label className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed px-3 py-3 text-sm text-muted-foreground hover:border-primary">
         <ImagePlus className="size-4" />
         {file ? file.name : "Subir imagen"}

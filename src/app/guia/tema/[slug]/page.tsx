@@ -8,6 +8,7 @@ import { TopicIcon } from "@/components/guide/topic-icon";
 import { TopicExplorer } from "@/components/guide/topic-explorer";
 import { AccessGate } from "../../access-gate";
 import { ClueForm } from "./clue-form";
+import { DEFAULTS } from "@/components/guide/visuals/types";
 
 export const dynamic = "force-dynamic";
 
@@ -40,7 +41,13 @@ export default async function TopicPage({ params }: { params: Promise<{ slug: st
         </div>
       </header>
       <TopicExplorer clues={signed} countries={(countries ?? []) as Pick<GuideCountry, "code" | "name_es" | "continent">[]} />
-      {access === "admin" && <ClueForm topic={t.slug} countries={(countries ?? []) as Pick<GuideCountry, "code" | "name_es">[]} />}
+      {access === "admin" && (
+        <ClueForm
+          topic={t.slug}
+          countries={(countries ?? []) as Pick<GuideCountry, "code" | "name_es">[]}
+          defaultVisual={t.slug === "cruces-peatonales" ? DEFAULTS.pedestrian : t.slug === "lineas" ? DEFAULTS.road : t.slug === "bolardos" ? DEFAULTS.bollard : null}
+        />
+      )}
     </div>
   );
 }

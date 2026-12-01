@@ -1,3 +1,5 @@
+import type { Visual } from "@/components/guide/visuals/types";
+
 export type GuideCountry = {
   code: string;
   name_es: string;
@@ -24,6 +26,7 @@ export type GuideClue = {
   body: string | null;
   image_url: string | null;
   source_url: string | null;
+  visual: Visual | null;
 };
 
 /* Etiquetas y colores ------------------------------------------------------- */

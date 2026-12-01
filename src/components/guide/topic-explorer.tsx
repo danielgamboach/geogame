@@ -8,6 +8,7 @@ import { NO_DATA } from "@/lib/guide";
 import { cn } from "@/lib/utils";
 import { WorldMap } from "./world-map";
 import { Flag } from "./flag";
+import { ClueVisual } from "./visuals/visual";
 
 type C = Pick<GuideCountry, "code" | "name_es" | "continent">;
 
@@ -15,6 +16,7 @@ type C = Pick<GuideCountry, "code" | "name_es" | "continent">;
 export function TopicExplorer({ clues, countries }: { clues: GuideClue[]; countries: C[] }) {
   const router = useRouter();
   const [continent, setContinent] = useState<string | null>(null);
+  const [focus, setFocus] = useState<Set<string> | null>(null);
   const names = useMemo(() => new Map(countries.map((c) => [c.code, c])), [countries]);
   const byCountry = useMemo(() => {
     const m = new Map<string, GuideClue[]>();
@@ -22,12 +24,25 @@ export function TopicExplorer({ clues, countries }: { clues: GuideClue[]; countr
     return m;
   }, [clues]);
   const continents = useMemo(() => [...new Set([...byCountry.keys()].map((k) => names.get(k)?.continent).filter(Boolean))] as string[], [byCountry, names]);
+  // Variantes: pistas con la misma receta visual se agrupan (como en el Figma).
+  const variants = useMemo(() => {
+    const m = new Map<string, { visual: NonNullable<GuideClue["visual"]>; title: string | null; codes: string[] }>();
+    for (const cl of clues) {
+      if (!cl.visual) continue;
+      const key = JSON.stringify(cl.visual);
+      const g = m.get(key) ?? { visual: cl.visual, title: cl.title, codes: [] };
+      g.codes.push(cl.country_code);
+      m.set(key, g);
+    }
+    return [...m.values()].sort((a, b) => b.codes.length - a.codes.length);
+  }, [clues]);
   const visible = [...byCountry.entries()].filter(([code]) => !continent || names.get(code)?.continent === continent);
 
   return (
     <div className="flex flex-col gap-5">
       <WorldMap
-        fill={(code) => (byCountry.has(code) ? (continent && names.get(code)?.continent !== continent ? "oklch(0.4 0.06 215)" : "var(--primary)") : NO_DATA)}
+        highlight={focus ?? undefined}
+        fill={(code) => (focus ? (focus.has(code) ? "var(--accent)" : byCountry.has(code) ? "oklch(0.4 0.06 215)" : NO_DATA) : byCountry.has(code) ? (continent && names.get(code)?.continent !== continent ? "oklch(0.4 0.06 215)" : "var(--primary)") : NO_DATA)}
         onSelect={(code) => byCountry.has(code) && router.push(`/guia/pais/${code}`)}
         tooltip={(code, name) => {
           const list = byCountry.get(code);
@@ -40,7 +55,8 @@ export function TopicExplorer({ clues, countries }: { clues: GuideClue[]; countr
               </div>
               {first ? (
                 <>
-                  {first.image_url && (
+                  {first.visual && <ClueVisual v={first.visual} className="mx-auto h-28 w-auto" />}
+                  {!first.visual && first.image_url && (
                     // eslint-disable-next-line @next/next/no-img-element
                     <img src={first.image_url} alt="" className="aspect-video w-full rounded-lg object-cover" />
                   )}
@@ -55,6 +71,36 @@ export function TopicExplorer({ clues, countries }: { clues: GuideClue[]; countr
           );
         }}
       />
+
+      {variants.length > 1 && (
+        <section className="flex flex-col gap-3">
+          <h2 className="text-sm font-bold tracking-wider text-muted-foreground uppercase">Variantes ({variants.length})</h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {variants.map((g, i) => (
+              <div
+                key={i}
+                onMouseEnter={() => setFocus(new Set(g.codes))}
+                onMouseLeave={() => setFocus(null)}
+                onClick={() => setFocus((f) => (f && g.codes.every((c) => f.has(c)) ? null : new Set(g.codes)))}
+                className={cn(
+                  "flex cursor-pointer flex-col items-center gap-2 rounded-xl border bg-card p-3 transition-colors",
+                  focus && g.codes.every((c) => focus.has(c)) && "border-accent"
+                )}
+              >
+                <ClueVisual v={g.visual} className="h-24 w-auto" />
+                {g.title && <div className="text-center text-xs font-semibold">{g.title}</div>}
+                <div className="flex flex-wrap justify-center gap-1">
+                  {g.codes.map((code) => (
+                    <span key={code} title={names.get(code)?.name_es}>
+                      <Flag code={code} className="h-3.5 w-5" />
+                    </span>
+                  ))}
+                </div>
+              </div>
+            ))}
+          </div>
+        </section>
+      )}
 
       {clues.length === 0 ? (
         <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">
@@ -81,7 +127,11 @@ export function TopicExplorer({ clues, countries }: { clues: GuideClue[]; countr
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {visible.map(([code, list]) => (
               <Link key={code} href={`/guia/pais/${code}`} className="group overflow-hidden rounded-xl border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/60">
-                {list[0].image_url ? (
+                {list[0].visual ? (
+                  <div className="grid aspect-video place-items-center bg-secondary/40 p-3 transition-transform group-hover:scale-105">
+                    <ClueVisual v={list[0].visual} className="h-full w-auto" />
+                  </div>
+                ) : list[0].image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img src={list[0].image_url} alt="" loading="lazy" className="aspect-video w-full object-cover" />
                 ) : (
