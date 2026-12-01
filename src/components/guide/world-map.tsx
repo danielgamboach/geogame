@@ -246,9 +246,9 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
 
       {hover && (
         <div
-          className="pointer-events-none absolute z-10 max-w-64 rounded-xl border bg-popover/95 p-3 text-sm shadow-2xl backdrop-blur"
+          className="pointer-events-none absolute z-10 max-w-[22rem] rounded-xl border bg-popover/95 p-3 text-sm shadow-2xl backdrop-blur"
           style={{
-            left: Math.max(8, Math.min(hover.x + 14, (wrap.current?.clientWidth ?? 0) - 260)),
+            left: Math.max(8, Math.min(hover.x + 14, (wrap.current?.clientWidth ?? 0) - 370)),
             top: hover.y + 14,
           }}
         >

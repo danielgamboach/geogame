@@ -83,7 +83,7 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
           const list = national.get(code);
           const first = list?.[0];
           return (
-            <div className={cn("flex flex-col gap-2", (list?.length ?? 0) > 1 ? "w-80" : "w-56")}>
+            <div className={cn("flex flex-col gap-2", (list?.length ?? 0) > 1 ? "w-80 max-w-full" : "w-56 max-w-full")}>
               <div className="flex items-center gap-2 font-bold">
                 <Flag code={code} className="h-4 w-6" />
                 {names.get(code)?.name_es ?? name}
@@ -92,7 +92,7 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
                 // Todas las pistas del país (p. ej. dos señales distintas), no solo la primera.
                 <div className={cn("grid gap-2", list!.length > 1 && "grid-cols-2")}>
                   {list!.map((cl) => (
-                    <div key={cl.id} className="flex min-w-0 flex-col gap-1.5">
+                    <div key={cl.id} className="flex min-w-0 flex-col gap-1.5 overflow-hidden">
                       <span className="inline-flex items-center gap-1.5 text-xs font-semibold">
                         <span className="size-2.5 shrink-0 rounded-full" style={{ background: colors.get(variantOf(cl))?.color }} />
                         <span className="truncate">{variantOf(cl)}</span>
