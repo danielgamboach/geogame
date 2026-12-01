@@ -2,6 +2,7 @@ import { canRead, getGuideAccess } from "@/lib/guide-server";
 import type { GuideCountry, GuideTopic } from "@/lib/guide";
 import { GuideProvider } from "@/components/guide/guide-context";
 import { GuideShell } from "@/components/guide/guide-shell";
+import { GuideChat } from "@/components/guide/guide-chat";
 
 export const dynamic = "force-dynamic";
 
@@ -35,6 +36,7 @@ export default async function GuideLayout({ children }: { children: React.ReactN
       ready={ready}
     >
       <GuideShell>{children}</GuideShell>
+      {access === "admin" && <GuideChat />}
     </GuideProvider>
   );
 }
