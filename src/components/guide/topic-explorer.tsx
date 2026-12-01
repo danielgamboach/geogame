@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { MapPinned } from "lucide-react";
-import { CONTINENT_BOX, CONTINENTS, NO_DATA, TRIANGLE_EDGE, variantColorsFrom, variantOf, type GuideClue, type GuideVariant, type GuideCountry } from "@/lib/guide";
+import { CONTINENT_BOX, CONTINENTS, NO_DATA, propLabels, variantColorsFrom, variantOf, type GuideClue, type GuideVariant, type GuideCountry } from "@/lib/guide";
 import { REGION_NAMES } from "@/data/regions";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
@@ -101,7 +101,7 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
                         // eslint-disable-next-line @next/next/no-img-element
                         <img src={cl.image_url} alt="" className="aspect-video w-full rounded-lg object-contain" />
                       )}
-                      {cl.triangle_edge && <span className="text-[10px] text-muted-foreground">{TRIANGLE_EDGE[cl.triangle_edge]}</span>}
+                      {propLabels(cl.topic_slug, cl.props).map((l) => <span key={l} className="text-[10px] leading-tight text-muted-foreground">{l}</span>)}
                       {list!.length === 1 && cl.body && <div className="line-clamp-3 text-xs text-muted-foreground">{cl.body}</div>}
                     </div>
                   ))}

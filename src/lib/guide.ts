@@ -31,8 +31,8 @@ export type GuideClue = {
   visual: Visual | null;
   region: string | null;
   variant: string | null;
-  /** Cruces peatonales: si el triángulo toca el borde de la señal. */
-  triangle_edge?: "touches" | "no_touch" | "na" | null;
+  /** Propiedades extra del tema (ver TOPIC_PROPS). */
+  props?: Record<string, string> | null;
 };
 
 /* Etiquetas y colores ------------------------------------------------------- */
@@ -49,11 +49,21 @@ export const DRIVING: Record<string, { label: string; color: string }> = {
   left: { label: "Izquierda", color: "var(--coral)" },
 };
 
-export const TRIANGLE_EDGE: Record<string, string> = {
-  touches: "Triángulo toca el borde",
-  no_touch: "Triángulo no toca el borde",
-  na: "No es triángulo",
+export type TopicProp = { key: string; label: string; options: Record<string, string> };
+
+/** Propiedades extra por tema. Agregar aquí una nueva la muestra en formularios, fichas, hover y chat. */
+export const TOPIC_PROPS: Record<string, TopicProp[]> = {
+  "cruces-peatonales": [
+    { key: "triangle_edge", label: "Triángulo y borde", options: { touches: "Triángulo toca el borde", no_touch: "Triángulo no toca el borde", na: "No es triángulo" } },
+    { key: "figure", label: "Figura", options: { single: "Figura de una sola pieza", separated: "Figura con separaciones" } },
+    { key: "hat", label: "Hat club", options: { yes: "Hat club (con sombrero)", no: "Sin sombrero" } },
+  ],
 };
+
+/** Etiquetas legibles de las propiedades definidas de una pista. */
+export function propLabels(topic: string, props?: Record<string, string> | null) {
+  return (TOPIC_PROPS[topic] ?? []).flatMap((p) => (props?.[p.key] && p.options[props[p.key]] ? [p.options[props[p.key]]] : []));
+}
 
 export const GENS: Record<string, string> = {
   gen1: "Gen 1",
