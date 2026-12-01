@@ -2,7 +2,7 @@ import type { Locale } from "@/data/types";
 
 export const dict = {
   es: {
-    tagline: "Trivia geográfica diaria. ¿Cuántos puedes nombrar?",
+    tagline: "Trivia geográfica. Elige un juego.",
     daily: "Reto diario",
     dailyDesc: "Un top nuevo cada día. Mismo reto para todos.",
     weekly: "Reto semanal",
@@ -81,9 +81,12 @@ export const dict = {
     hardDesc: "Escribe el nombre. Puntos dobles.",
     skip: "No sé",
     errors: "errores",
+    topsGame: "Tops",
+    topsGameDesc: "Nombra todo lo que puedas de un top: los países más grandes, ríos, fronteras…",
+    chooseGame: "Elige un juego",
   },
   en: {
-    tagline: "Daily geography trivia. How many can you name?",
+    tagline: "Geography trivia. Pick a game.",
     daily: "Daily challenge",
     dailyDesc: "A new top every day. Same challenge for everyone.",
     weekly: "Weekly challenge",
@@ -162,6 +165,9 @@ export const dict = {
     hardDesc: "Type the name. Double points.",
     skip: "Skip",
     errors: "mistakes",
+    topsGame: "Tops",
+    topsGameDesc: "Name everything you can from a top list: largest countries, rivers, borders…",
+    chooseGame: "Pick a game",
   },
 } satisfies Record<Locale, Record<string, unknown>>;
 
