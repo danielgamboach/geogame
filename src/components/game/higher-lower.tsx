@@ -160,7 +160,7 @@ export function HigherLower({ locale, t, userId }: { locale: Locale; t: Dict; us
           </Button>
         </motion.div>
       ) : (
-        <div className="grid grid-cols-2 gap-3">
+        <div className="flex flex-col gap-3">
           <Button size="lg" className="h-14 text-lg" disabled={!!reveal} onClick={() => guess("higher")}>
             <ArrowUp /> {t.higher}
           </Button>
