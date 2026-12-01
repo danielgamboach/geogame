@@ -4,6 +4,28 @@ type Country = { name: Localized; aliases?: string[] };
 
 /** Diccionario de países (ISO 3166-1 alfa-2). Nombres ES/EN + alias comunes. */
 export const COUNTRIES: Record<string, Country> = {
+  AE: { name: { es: "Emiratos Árabes Unidos", en: "United Arab Emirates" }, aliases: ["Emiratos", "EAU", "UAE", "Emirates"] },
+  AG: { name: { es: "Antigua y Barbuda", en: "Antigua and Barbuda" }, aliases: ["Antigua"] },
+  BA: { name: { es: "Bosnia y Herzegovina", en: "Bosnia and Herzegovina" }, aliases: ["Bosnia"] },
+  BS: { name: { es: "Bahamas", en: "Bahamas" }, aliases: ["The Bahamas"] },
+  CF: { name: { es: "República Centroafricana", en: "Central African Republic" }, aliases: ["RCA", "CAR", "Centroafrica"] },
+  CG: { name: { es: "República del Congo", en: "Republic of the Congo" }, aliases: ["Congo Brazzaville", "Congo-Brazzaville"] },
+  CI: { name: { es: "Costa de Marfil", en: "Ivory Coast" }, aliases: ["Côte d'Ivoire", "Cote d Ivoire"] },
+  CV: { name: { es: "Cabo Verde", en: "Cape Verde" }, aliases: ["Cabo Verde"] },
+  FM: { name: { es: "Micronesia", en: "Micronesia" }, aliases: ["Estados Federados de Micronesia"] },
+  GB: { name: { es: "Reino Unido", en: "United Kingdom" }, aliases: ["UK", "Gran Bretaña", "Great Britain", "Inglaterra", "England"] },
+  KP: { name: { es: "Corea del Norte", en: "North Korea" } },
+  KR: { name: { es: "Corea del Sur", en: "South Korea" }, aliases: ["Corea"] },
+  LC: { name: { es: "Santa Lucía", en: "Saint Lucia" }, aliases: ["St Lucia"] },
+  MK: { name: { es: "Macedonia del Norte", en: "North Macedonia" }, aliases: ["Macedonia"] },
+  MM: { name: { es: "Myanmar", en: "Myanmar" }, aliases: ["Birmania", "Burma"] },
+  PG: { name: { es: "Papúa Nueva Guinea", en: "Papua New Guinea" }, aliases: ["Papua"] },
+  SB: { name: { es: "Islas Salomón", en: "Solomon Islands" }, aliases: ["Salomon", "Solomon"] },
+  ST: { name: { es: "Santo Tomé y Príncipe", en: "São Tomé and Príncipe" }, aliases: ["Santo Tome", "Sao Tome"] },
+  SZ: { name: { es: "Esuatini", en: "Eswatini" }, aliases: ["Suazilandia", "Swaziland", "Eswatini"] },
+  TL: { name: { es: "Timor Oriental", en: "East Timor" }, aliases: ["Timor-Leste", "Timor Leste", "Timor"] },
+  TT: { name: { es: "Trinidad y Tobago", en: "Trinidad and Tobago" }, aliases: ["Trinidad"] },
+  VC: { name: { es: "San Vicente y las Granadinas", en: "Saint Vincent and the Grenadines" }, aliases: ["San Vicente", "St Vincent", "Saint Vincent"] },
   AO: { name: { es: "Angola", en: "Angola" } },
   AR: { name: { es: "Argentina", en: "Argentina" } },
   AT: { name: { es: "Austria", en: "Austria" } },
@@ -96,8 +118,20 @@ export function flag(code: string) {
 }
 
 /** Construye un TopItem de país. */
+const intlEs = new Intl.DisplayNames(["es"], { type: "region" });
+const intlEn = new Intl.DisplayNames(["en"], { type: "region" });
+
+/** Nombre del país: diccionario propio o, si no está, el estándar Unicode (Intl). */
+export function countryInfo(code: string): Country {
+  const known = COUNTRIES[code];
+  if (known) return known;
+  const es = intlEs.of(code);
+  const en = intlEn.of(code);
+  if (!es || !en || es === code) throw new Error(`Unknown country ${code}`);
+  return { name: { es, en } };
+}
+
 export function c(code: string, value?: number) {
-  const country = COUNTRIES[code];
-  if (!country) throw new Error(`Unknown country ${code}`);
+  const country = countryInfo(code);
   return { id: code, name: country.name, aliases: country.aliases, value, emoji: flag(code) };
 }

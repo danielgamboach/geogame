@@ -1,5 +1,6 @@
 import { c } from "./countries";
 import type { Top } from "./types";
+import { MORE_TOPS } from "./tops-more";
 
 const WIKI_ES = "Wikipedia (ES)";
 const WIKI_EN = "Wikipedia (EN)";
@@ -10,7 +11,7 @@ const R = "2026-12";
  * el reto diario/semanal lo toma automáticamente.
  * Los valores vienen de las listas de Wikipedia citadas en `source`.
  */
-export const TOPS: Top[] = [
+const BASE_TOPS: Top[] = [
   {
     slug: "largest-countries-area",
     title: { es: "Los 10 países más grandes", en: "The 10 largest countries" },
@@ -237,6 +238,8 @@ export const TOPS: Top[] = [
     items: ["ES", "MX", "GT", "HN", "SV", "NI", "CR", "PA", "CU", "DO", "CO", "VE", "EC", "PE", "BO", "CL", "AR", "PY", "UY", "GQ"].map((k) => c(k)),
   },
 ];
+
+export const TOPS: Top[] = [...BASE_TOPS, ...MORE_TOPS];
 
 export const TOPS_BY_SLUG = Object.fromEntries(TOPS.map((t) => [t.slug, t]));
 

@@ -7,7 +7,7 @@ export function normalize(input: string) {
     .normalize("NFD")
     .replace(/[̀-ͯ]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
-    .replace(/^(the|el|la|los|las|isla de|isla|rio|monte|mount|mt|republica de|republic of) /, "")
+    .replace(/^(the|el|la|los|las|isla de|isla|rio|monte|mount|mt|lago|lake|oceano|ocean|republica de|republic of) /, "")
     .trim();
 }
 

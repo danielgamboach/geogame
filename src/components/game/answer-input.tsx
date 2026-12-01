@@ -6,6 +6,7 @@ import type { WorldCountry } from "@/data/world";
 import { normalize } from "@/lib/game/match";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/utils";
+import { sfx } from "@/lib/sound";
 
 type Props = {
   value: string;
@@ -82,9 +83,11 @@ export const AnswerInput = forwardRef<HTMLInputElement, Props>(function AnswerIn
           } else if (e.key === "ArrowDown" && open) {
             e.preventDefault();
             setActive((a) => (a + 1) % suggestions.length);
+            sfx.pick();
           } else if (e.key === "ArrowUp" && open) {
             e.preventDefault();
             setActive((a) => (a - 1 + suggestions.length) % suggestions.length);
+            sfx.pick();
           } else if (e.key === "Escape") {
             onChange("");
           }

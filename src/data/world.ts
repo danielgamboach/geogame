@@ -1,4 +1,8 @@
 import { COUNTRIES, flag } from "./countries";
+
+export function isCountryCode(code: string) {
+  return /^[A-Z]{2}$/.test(code);
+}
 import type { Locale } from "./types";
 
 /**

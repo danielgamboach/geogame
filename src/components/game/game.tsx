@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "motion/react";
-import { Flag, Flame, Timer, Trophy, Zap } from "lucide-react";
+import { Flag, Flame, Shuffle, Timer, Trophy, Zap } from "lucide-react";
 import { toast } from "sonner";
 import type { Locale, Top } from "@/data/types";
 import type { Dict } from "@/lib/i18n/dict";
@@ -14,11 +14,12 @@ import { formatTime } from "@/lib/game/format";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { AnswerInput } from "./answer-input";
-import { COUNTRIES } from "@/data/countries";
-import { worldCountries, type WorldCountry } from "@/data/world";
+import { isCountryCode, worldCountries, type WorldCountry } from "@/data/world";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 import { ResultDialog, type GameResult } from "./result-dialog";
+import { GameTitle } from "./game-title";
+import { sfx } from "@/lib/sound";
 
 export type GameMode = "daily" | "weekly" | "practice" | "archive";
 
@@ -30,16 +31,20 @@ type Props = {
   locale: Locale;
   t: Dict;
   userId?: string | null;
+  /** Etiqueta del modo (Reto diario, Práctica…). */
+  label: string;
+  /** Práctica: pedir otro top al azar. */
+  onNext?: () => void;
 };
 
 type Status = "ready" | "playing" | "done";
 
-export function Game({ top, mode, challengeId, challengeDate, locale, t, userId }: Props) {
+export function Game({ top, mode, challengeId, challengeDate, locale, t, userId, label, onNext }: Props) {
   const index = useMemo(() => buildIndex(top), [top]);
   const itemIds = useMemo(() => new Set(top.items.map((i) => i.id)), [top]);
   // Autocompletado solo en tops de países, con la lista mundial completa.
   const countryOptions = useMemo(
-    () => (top.items.every((i) => COUNTRIES[i.id]) ? worldCountries(locale) : undefined),
+    () => (top.items.every((i) => isCountryCode(i.id)) ? worldCountries(locale) : undefined),
     [top, locale]
   );
   const [status, setStatus] = useState<Status>("ready");
@@ -54,6 +59,7 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId 
   const [result, setResult] = useState<GameResult | null>(null);
   const startedAt = useRef(0);
   const lastHitAt = useRef(0);
+  const lastTick = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const foundRef = useRef<string[]>([]);
   const scoreRef = useRef(0);
@@ -74,6 +80,8 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId 
       const r: GameResult = { reason, found: finalFound, score: totalScore, bonus, durationMs: duration };
       setResult(r);
       recordLocalPlay({ mode, slug: top.slug, date: challengeDate, score: totalScore, found: finalFound.length, total });
+      if (reason === "perfect") sfx.perfect();
+      else sfx.end();
       if (reason === "perfect") {
         import("canvas-confetti").then(({ default: confetti }) =>
           confetti({ particleCount: 140, spread: 80, origin: { y: 0.7 }, colors: ["#5fd0f0", "#ff7a5c", "#f5c542", "#a6e34a"] })
@@ -106,6 +114,11 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId 
     if (status !== "playing") return;
     const id = setInterval(() => {
       const e = Date.now() - startedAt.current;
+      const leftS = Math.ceil((limitMs - e) / 1000);
+      if (leftS <= 10 && leftS > 0 && leftS !== lastTick.current) {
+        lastTick.current = leftS;
+        sfx.tick();
+      }
       setElapsed(e);
       if (e >= limitMs) {
         clearInterval(id);
@@ -125,10 +138,12 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId 
     setValue("");
     setResult(null);
     setStatus("playing");
+    sfx.start();
     setTimeout(() => inputRef.current?.focus(), 50);
   }
 
   function miss() {
+    sfx.miss();
     setShake((s) => s + 1);
     setCombo(0);
   }
@@ -150,6 +165,7 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId 
 
   function hit(id: string) {
     if (found.includes(id)) {
+      sfx.dup();
       toast(t.already, { duration: 1200 });
       setValue("");
       return;
@@ -160,6 +176,7 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId 
     const pts = hitPoints(nextCombo);
     const nextFound = [...found, id];
     const nextScore = score + pts;
+    if (nextFound.length < total) sfx.hit(nextCombo);
     setCombo(nextCombo);
     setFound(nextFound);
     setScore(nextScore);
@@ -175,6 +192,7 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId 
 
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-5">
+      <GameTitle top={top} label={label} date={challengeDate} locale={locale} t={t} revealed={status !== "ready"} />
       {/* HUD */}
       <div className="sticky top-0 z-20 -mx-4 flex flex-col gap-3 border-b bg-background/85 px-4 py-3 backdrop-blur">
         <div className="flex items-center justify-between gap-3 text-sm">
@@ -239,16 +257,23 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId 
             <Button size="lg" className="flex-1" onClick={() => setResult(result)}>
               <Trophy /> {t.result}
             </Button>
-            {(mode === "practice" || mode === "archive") && (
-              <Button size="lg" variant="secondary" onClick={start}>
-                {t.playAgain}
+            {onNext ? (
+              <Button size="lg" variant="accent" onClick={onNext}>
+                <Shuffle /> {t.nextTop}
               </Button>
+            ) : (
+              mode === "archive" && (
+                <Button size="lg" variant="secondary" onClick={start}>
+                  {t.playAgain}
+                </Button>
+              )
             )}
           </div>
         )}
       </div>
 
       {/* Slots */}
+      {status !== "ready" && (
       <ol className={cn("grid gap-2", total > 12 ? "grid-cols-2 sm:grid-cols-3" : "grid-cols-1 sm:grid-cols-2")}>
         {ordered.map((item, i) => {
           const isFound = found.includes(item.id);
@@ -303,6 +328,7 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId 
           );
         })}
       </ol>
+      )}
 
       {status === "playing" && (
         <Button variant="ghost" className="self-center text-muted-foreground" onClick={() => finish("gaveup", found, score)}>
@@ -310,12 +336,14 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId 
         </Button>
       )}
 
+      {status === "done" && (
       <p className="text-center text-xs text-muted-foreground">
         {t.source}:{" "}
         <Link href={top.source.url} target="_blank" rel="noreferrer" className="underline underline-offset-2">
           {top.source.name}
         </Link>
       </p>
+      )}
 
       <ResultDialog
         open={!!result}

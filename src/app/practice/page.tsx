@@ -1,20 +1,17 @@
 import { TOPS } from "@/data/tops";
 import { getDict } from "@/lib/i18n/server";
-import { TopCard } from "@/components/site/top-card";
+import { getUserAndPlan } from "@/lib/supabase/server";
+import { canAccess } from "@/lib/access";
+import { PracticeGame } from "@/components/game/practice-game";
+import { Paywall } from "@/components/site/paywall";
 
-export default async function PracticePage() {
-  const { locale, t } = await getDict();
-  return (
-    <div className="flex flex-col gap-6 pt-4">
-      <div>
-        <h1 className="text-3xl font-black tracking-tight">{t.practice}</h1>
-        <p className="text-muted-foreground">{t.practiceDesc}</p>
-      </div>
-      <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {TOPS.map((top) => (
-          <TopCard key={top.slug} top={top} href={`/practice/${top.slug}`} locale={locale} t={t} />
-        ))}
-      </div>
-    </div>
-  );
+export const dynamic = "force-dynamic";
+
+export default async function PracticePage({ searchParams }: { searchParams: Promise<{ prev?: string }> }) {
+  const { prev } = await searchParams;
+  const [{ locale, t }, { user, plan }] = await Promise.all([getDict(), getUserAndPlan()]);
+  if (!canAccess("practice", plan)) return <Paywall t={t} />;
+  const pool = TOPS.filter((x) => x.slug !== prev);
+  const top = pool[Math.floor(Math.random() * pool.length)];
+  return <PracticeGame top={top} locale={locale} t={t} userId={user?.id} label={t.practice} />;
 }

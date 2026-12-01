@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ArrowRight, Archive, CalendarDays, Dumbbell, Sun } from "lucide-react";
 import { getTop, TOPS } from "@/data/tops";
+
 import { getCurrentChallenge } from "@/lib/challenges";
 import { getDict } from "@/lib/i18n/server";
 import { getUserAndPlan } from "@/lib/supabase/server";
@@ -13,14 +14,13 @@ import { cn } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 
 export default async function Home() {
-  const { locale, t } = await getDict();
+  const { t } = await getDict();
   const [daily, weekly, { supabase, user }] = await Promise.all([
     getCurrentChallenge("daily"),
     getCurrentChallenge("weekly"),
     getUserAndPlan(),
   ]);
   const stats = user ? await getUserStats(supabase, user.id) : null;
-  const dailyTop = daily && getTop(daily.top_slug);
   const weeklyTop = weekly && getTop(weekly.top_slug);
 
   return (
@@ -38,7 +38,7 @@ export default async function Home() {
           color="daily"
           icon={<Sun />}
           title={t.daily}
-          subtitle={dailyTop ? dailyTop.title[locale] : t.dailyDesc}
+          subtitle={t.dailyDesc}
           footer={<>{t.nextIn} <Countdown /></>}
           done={!!(daily && stats?.playedChallengeIds.has(daily.id))}
           doneLabel={t.played}
@@ -50,8 +50,8 @@ export default async function Home() {
           color="weekly"
           icon={<CalendarDays />}
           title={t.weekly}
-          subtitle={weeklyTop ? weeklyTop.title[locale] : t.weeklyDesc}
-          footer={t.weeklyDesc}
+          subtitle={t.weeklyDesc}
+          footer={weeklyTop ? t.difficulty[weeklyTop.difficulty] : undefined}
           done={!!(weekly && stats?.playedChallengeIds.has(weekly.id))}
           doneLabel={t.played}
           cta={t.play}
