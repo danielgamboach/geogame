@@ -42,7 +42,7 @@ export function RegionExplorer({ country, clues, variants = [] }: { country: str
                   </span>
                   {c.visual ? <ClueVisual v={c.visual} className="mx-auto h-24 w-auto" /> : c.image_url && (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={c.image_url} alt="" className="aspect-video w-full rounded-lg object-contain" />
+                    <img src={c.image_url} alt="" className="aspect-video max-h-40 w-full rounded-lg object-contain" />
                   )}
                   {c.body && <div className="line-clamp-3 text-xs text-muted-foreground">{c.body}</div>}
                 </>
@@ -78,12 +78,12 @@ export function RegionExplorer({ country, clues, variants = [] }: { country: str
                 {c && <span className="size-2 shrink-0 rounded-full" style={{ background: colors.get(variantOf(c))?.color }} />}
                 <span className="truncate font-semibold">{name}</span>
               </div>
-              <div className="grid aspect-video place-items-center bg-secondary/40 p-2">
-                {c?.visual ? <ClueVisual v={c.visual} className="h-full w-auto" /> : c?.image_url ? (
+              <div className="relative aspect-video overflow-hidden bg-secondary/40">
+                {c?.visual ? <ClueVisual v={c.visual} className="absolute inset-0 m-auto h-full w-auto p-3" /> : c?.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
-                  <img src={c.image_url} alt="" loading="lazy" className="h-full w-full object-contain" />
+                  <img src={c.image_url} alt="" loading="lazy" className="absolute inset-0 m-auto size-full object-contain p-3" />
                 ) : (
-                  <ImagePlaceholder className="h-full w-full" label={c ? "Sin imagen" : "Sin datos"} />
+                  <ImagePlaceholder className="absolute inset-2 h-auto w-auto" label={c ? "Sin imagen" : "Sin datos"} />
                 )}
               </div>
             </div>

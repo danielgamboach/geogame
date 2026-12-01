@@ -99,7 +99,7 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
                       </span>
                       {cl.visual ? <ClueVisual v={cl.visual} className="mx-auto h-24 w-auto" /> : cl.image_url && (
                         // eslint-disable-next-line @next/next/no-img-element
-                        <img src={cl.image_url} alt="" className="aspect-video w-full rounded-lg object-contain" />
+                        <img src={cl.image_url} alt="" className="aspect-video max-h-40 w-full rounded-lg object-contain" />
                       )}
                       {propLabels(cl.topic_slug, cl.props).map((l) => <span key={l} className="text-[10px] leading-tight text-muted-foreground">{l}</span>)}
                       {list!.length === 1 && cl.body && <div className="line-clamp-3 text-xs text-muted-foreground">{cl.body}</div>}
@@ -163,14 +163,14 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
                   <span className="truncate font-semibold">{names.get(cl.country_code)?.name_es ?? cl.country_code}</span>
                   {regional.has(cl.country_code) && <MapPinned className="ml-auto size-3.5 text-muted-foreground" />}
                 </div>
-                <div className="grid aspect-video place-items-center bg-secondary/40 p-3">
+                <div className="relative aspect-video overflow-hidden bg-secondary/40">
                   {cl.visual ? (
-                    <ClueVisual v={cl.visual} className="h-full w-auto" />
+                    <ClueVisual v={cl.visual} className="absolute inset-0 m-auto h-full w-auto p-3" />
                   ) : cl.image_url ? (
                     // eslint-disable-next-line @next/next/no-img-element
-                    <img src={cl.image_url} alt="" loading="lazy" className="h-full w-full object-contain" />
+                    <img src={cl.image_url} alt="" loading="lazy" className="absolute inset-0 m-auto size-full object-contain p-3" />
                   ) : (
-                    <ImagePlaceholder className="h-full w-full" />
+                    <ImagePlaceholder className="absolute inset-2 h-auto w-auto" />
                   )}
                 </div>
               </Link>
