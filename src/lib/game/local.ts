@@ -1,5 +1,8 @@
 /** Progreso local para invitados (y racha visible sin cuenta). */
-type LocalPlay = { mode: string; slug: string; date?: string; score: number; found: number; total: number; at: number };
+export type LocalPlay = {
+  mode: string; slug: string; date?: string; score: number; found: number; total: number; at: number;
+  foundIds?: string[]; reason?: "perfect" | "time" | "gaveup"; errors?: number; durationMs?: number; bonus?: number;
+};
 const KEY = "geogame:plays";
 
 export function readLocalPlays(): LocalPlay[] {

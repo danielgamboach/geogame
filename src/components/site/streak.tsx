@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Flame } from "lucide-react";
 import { readLocalPlays, streakFromDates } from "@/lib/game/local";
-import { todayUTC } from "@/lib/game/dates";
+import { todayIn } from "@/lib/game/dates";
 
 /** Racha: usa la del servidor si hay sesión, si no la local. */
 export function Streak({ serverStreak, label, days }: { serverStreak?: number | null; label: string; days: string }) {
@@ -11,7 +11,7 @@ export function Streak({ serverStreak, label, days }: { serverStreak?: number | 
   useEffect(() => {
     if (serverStreak != null) return;
     const dates = readLocalPlays().filter((p) => p.mode === "daily" && p.date).map((p) => p.date!);
-    setN(streakFromDates(dates, todayUTC()));
+    setN(streakFromDates(dates, todayIn()));
   }, [serverStreak]);
   if (n === null) return null;
   return (

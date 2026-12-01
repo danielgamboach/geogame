@@ -9,7 +9,8 @@ import type { Locale, Top } from "@/data/types";
 import type { Dict } from "@/lib/i18n/dict";
 import { buildIndex, matchAnswer } from "@/lib/game/match";
 import { COMBO_WINDOW_MS, MAX_COMBO, MISS_PENALTY, hitPoints, timeBonus } from "@/lib/game/score";
-import { recordLocalPlay } from "@/lib/game/local";
+import { readLocalPlays, recordLocalPlay } from "@/lib/game/local";
+import { NextChallenge } from "./next-challenge";
 import { formatTime } from "@/lib/game/format";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
@@ -35,11 +36,13 @@ type Props = {
   label: string;
   /** Práctica: pedir otro top al azar. */
   onNext?: () => void;
+  /** Reto diario/semanal ya jugado (desde la cuenta). */
+  previous?: GameResult | null;
 };
 
 type Status = "ready" | "playing" | "done";
 
-export function Game({ top, mode, challengeId, challengeDate, locale, t, userId, label, onNext }: Props) {
+export function Game({ top, mode, challengeId, challengeDate, locale, t, userId, label, onNext, previous }: Props) {
   const index = useMemo(() => buildIndex(top), [top]);
   const itemIds = useMemo(() => new Set(top.items.map((i) => i.id)), [top]);
   // Autocompletado solo en tops de países, con la lista mundial completa.
@@ -47,18 +50,20 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
     () => (top.items.every((i) => isCountryCode(i.id)) ? worldCountries(locale) : undefined),
     [top, locale]
   );
-  const [status, setStatus] = useState<Status>("ready");
-  const [found, setFound] = useState<string[]>([]);
+  const ranked = mode === "daily" || mode === "weekly";
+  const [status, setStatus] = useState<Status>(previous ? "done" : "ready");
+  const [found, setFound] = useState<string[]>(previous?.found ?? []);
   const [lastHit, setLastHit] = useState<string | null>(null);
   const [value, setValue] = useState("");
   const [shake, setShake] = useState(0);
-  const [score, setScore] = useState(0);
+  const [score, setScore] = useState(previous?.score ?? 0);
   const [combo, setCombo] = useState(0);
   const [floating, setFloating] = useState<{ key: number; pts: number } | null>(null);
   const [elapsed, setElapsed] = useState(0);
-  const [result, setResult] = useState<GameResult | null>(null);
+  const [result, setResult] = useState<GameResult | null>(previous ?? null);
+  const [replayed, setReplayed] = useState(!!previous);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [errors, setErrors] = useState(0);
+  const [errors, setErrors] = useState(previous?.errors ?? 0);
   const errorsRef = useRef(0);
   errorsRef.current = errors;
   const startedAt = useRef(0);
@@ -69,6 +74,20 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
   const scoreRef = useRef(0);
   foundRef.current = found;
   scoreRef.current = score;
+
+  // Invitado: si ya jugó este reto en este navegador, mostrar su resultado.
+  useEffect(() => {
+    if (!ranked || previous || userId) return;
+    const p = readLocalPlays().find((x) => x.mode === mode && x.slug === top.slug && x.date === challengeDate && x.foundIds);
+    if (!p) return;
+    const r: GameResult = { reason: p.reason ?? "gaveup", found: p.foundIds!, score: p.score, bonus: p.bonus ?? 0, durationMs: p.durationMs ?? 0, errors: p.errors ?? 0 };
+    setFound(r.found);
+    setScore(r.score);
+    setErrors(r.errors);
+    setResult(r);
+    setReplayed(true);
+    setStatus("done");
+  }, [ranked, previous, userId, mode, top.slug, challengeDate]);
 
   const limitMs = top.timeLimitSec * 1000;
   const remainingMs = Math.max(0, limitMs - elapsed);
@@ -85,7 +104,7 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
       setResult(r);
       // Primero se ven las respuestas en el tablero, luego el diálogo.
       setTimeout(() => setDialogOpen(true), reason === "perfect" ? 900 : 2000);
-      recordLocalPlay({ mode, slug: top.slug, date: challengeDate, score: totalScore, found: finalFound.length, total });
+      recordLocalPlay({ mode, slug: top.slug, date: challengeDate, score: totalScore, found: finalFound.length, total, foundIds: finalFound, reason, errors: errorsRef.current, durationMs: duration, bonus });
       if (reason === "perfect") sfx.perfect();
       else sfx.end();
       if (reason === "perfect") {
@@ -106,6 +125,8 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
             found: finalFound.length,
             total,
             duration_ms: duration,
+            found_ids: finalFound,
+            reason,
           })
           .then(({ error }) => {
             if (!error) toast.success(t.saved);
@@ -136,6 +157,7 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
   }, [status, limitMs, finish]);
 
   function start() {
+    if (ranked && status === "done") return;
     startedAt.current = Date.now();
     lastHitAt.current = 0;
     setFound([]);
@@ -346,6 +368,13 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
         <Button variant="ghost" className="self-center text-muted-foreground" onClick={() => finish("gaveup", found, score)}>
           {t.giveUp}
         </Button>
+      )}
+
+      {status === "done" && ranked && (
+        <>
+          {replayed && <p className="text-center text-sm text-muted-foreground">{t.alreadyDone}</p>}
+          <NextChallenge mode={mode} t={t} />
+        </>
       )}
 
       {status === "done" && (

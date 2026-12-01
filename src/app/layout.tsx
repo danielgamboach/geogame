@@ -25,6 +25,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   const locale = await getLocale();
   return (
     <html lang={locale} className="dark">
+      <head>
+        {/* Zona horaria para que el reto diario cambie a medianoche local. */}
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{var z=Intl.DateTimeFormat().resolvedOptions().timeZone,m=document.cookie.match(/(?:^|; )tz=([^;]*)/),o=m&&decodeURIComponent(m[1]);if(o!==z){document.cookie="tz="+encodeURIComponent(z)+";path=/;max-age=31536000;samesite=lax";if(/^\\/play\\//.test(location.pathname))location.reload()}}catch(e){}`,
+          }}
+        />
+      </head>
       <body className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}>
         <TooltipProvider delayDuration={300}>
         <Header />

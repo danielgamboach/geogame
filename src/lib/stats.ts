@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { bestStreak, streakFromDates } from "@/lib/game/local";
-import { todayUTC } from "@/lib/game/dates";
+import { todayIn } from "@/lib/game/dates";
+import { getTz } from "@/lib/tz";
 
 export async function getUserStats(supabase: SupabaseClient, userId: string) {
   const { data } = await supabase
@@ -17,7 +18,7 @@ export async function getUserStats(supabase: SupabaseClient, userId: string) {
   const dailyDates = plays.filter((p) => p.mode === "daily" && p.challenges).map((p) => p.challenges!.starts_on);
   return {
     plays,
-    streak: streakFromDates(dailyDates, todayUTC()),
+    streak: streakFromDates(dailyDates, todayIn(await getTz())),
     best: bestStreak(dailyDates),
     totalScore: plays.reduce((a, p) => a + p.score, 0),
     perfects: plays.filter((p) => p.perfect).length,
