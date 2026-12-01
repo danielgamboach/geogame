@@ -158,6 +158,11 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
                 href={`/guia/pais/${cl.country_code}`}
                 className="group overflow-hidden rounded-xl border bg-card transition-all hover:-translate-y-0.5 hover:border-primary/60"
               >
+                <div className="flex items-center gap-2 p-2.5 text-sm">
+                  <Flag code={cl.country_code} className="h-3.5 w-5" />
+                  <span className="truncate font-semibold">{names.get(cl.country_code)?.name_es ?? cl.country_code}</span>
+                  {regional.has(cl.country_code) && <MapPinned className="ml-auto size-3.5 text-muted-foreground" />}
+                </div>
                 <div className="grid aspect-video place-items-center bg-secondary/40 p-3">
                   {cl.visual ? (
                     <ClueVisual v={cl.visual} className="h-full w-auto" />
@@ -167,11 +172,6 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
                   ) : (
                     <ImagePlaceholder className="h-full w-full" />
                   )}
-                </div>
-                <div className="flex items-center gap-2 p-2.5 text-sm">
-                  <Flag code={cl.country_code} className="h-3.5 w-5" />
-                  <span className="truncate font-semibold">{names.get(cl.country_code)?.name_es ?? cl.country_code}</span>
-                  {regional.has(cl.country_code) && <MapPinned className="ml-auto size-3.5 text-muted-foreground" />}
                 </div>
               </Link>
             ))}

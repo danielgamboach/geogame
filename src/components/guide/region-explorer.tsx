@@ -74,6 +74,10 @@ export function RegionExplorer({ country, clues, variants = [] }: { country: str
           const c = byRegion.get(id)?.[0];
           return (
             <div key={id} className={cn("flex flex-col overflow-hidden rounded-xl border bg-card", false)}>
+              <div className="flex items-center gap-2 p-2 text-sm">
+                {c && <span className="size-2 shrink-0 rounded-full" style={{ background: colors.get(variantOf(c))?.color }} />}
+                <span className="truncate font-semibold">{name}</span>
+              </div>
               <div className="grid aspect-video place-items-center bg-secondary/40 p-2">
                 {c?.visual ? <ClueVisual v={c.visual} className="h-full w-auto" /> : c?.image_url ? (
                   // eslint-disable-next-line @next/next/no-img-element
@@ -81,10 +85,6 @@ export function RegionExplorer({ country, clues, variants = [] }: { country: str
                 ) : (
                   <ImagePlaceholder className="h-full w-full" label={c ? "Sin imagen" : "Sin datos"} />
                 )}
-              </div>
-              <div className="flex items-center gap-2 p-2 text-sm">
-                {c && <span className="size-2 shrink-0 rounded-full" style={{ background: colors.get(variantOf(c))?.color }} />}
-                <span className="truncate font-semibold">{name}</span>
               </div>
             </div>
           );
