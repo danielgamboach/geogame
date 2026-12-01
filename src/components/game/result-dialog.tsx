@@ -140,8 +140,8 @@ export function ResultDialog({
 
 function Big({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="rounded-lg bg-secondary/60 p-2">
-      <div className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{label}</div>
+    <div className="min-w-0 rounded-lg bg-secondary/60 p-2">
+      <div className="truncate text-[9px] font-semibold tracking-wide text-muted-foreground uppercase sm:text-[10px] sm:tracking-wider">{label}</div>
       <div className="font-mono text-xl font-black tabular-nums">{value}</div>
     </div>
   );

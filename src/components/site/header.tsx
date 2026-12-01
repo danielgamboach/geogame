@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Globe2, Shield, UserRound } from "lucide-react";
+import { Globe2, LogIn, Shield, UserRound } from "lucide-react";
 import { getDict } from "@/lib/i18n/server";
 import { createClient } from "@/lib/supabase/server";
 import { Button } from "@/components/ui/button";
@@ -14,28 +14,28 @@ export async function Header() {
     ? (await supabase.from("profiles").select("role").eq("id", user.id).single()).data?.role === "admin"
     : false;
   return (
-    <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-4 py-4">
+    <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-2 px-4 py-3 sm:py-4">
       <Link href="/" className="group flex items-center gap-2 text-lg font-black tracking-tight">
-        <span className="grid size-9 place-items-center rounded-lg bg-primary text-primary-foreground transition-transform group-hover:rotate-12">
+        <span className="grid size-8 sm:size-9 place-items-center rounded-lg bg-primary text-primary-foreground transition-transform group-hover:rotate-12">
           <Globe2 className="size-5" />
         </span>
-        GeoGame
+        <span className="hidden min-[360px]:inline">GeoGame</span>
       </Link>
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1 sm:gap-2">
         <SoundToggle label={t.sound} />
         <LocaleToggle locale={locale} />
         {isAdmin && (
           <Button asChild variant="ghost" size="sm">
-            <Link href="/admin"><Shield /> {t.admin}</Link>
+            <Link href="/admin" aria-label={t.admin}><Shield /> <span className="hidden sm:inline">{t.admin}</span></Link>
           </Button>
         )}
         {user ? (
           <Button asChild variant="secondary" size="sm">
-            <Link href="/me"><UserRound /> {t.profile}</Link>
+            <Link href="/me" aria-label={t.profile}><UserRound /> <span className="hidden sm:inline">{t.profile}</span></Link>
           </Button>
         ) : (
           <Button asChild size="sm">
-            <Link href="/login">{t.signIn}</Link>
+            <Link href="/login" aria-label={t.signIn}><LogIn className="sm:hidden" /><span className="hidden sm:inline">{t.signIn}</span></Link>
           </Button>
         )}
       </div>

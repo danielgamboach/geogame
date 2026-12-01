@@ -18,7 +18,7 @@ export default async function ArchivePage() {
   return (
     <div className="flex flex-col gap-6 pt-4">
       <div>
-        <h1 className="text-3xl font-black tracking-tight">{t.archive}</h1>
+        <h1 className="text-2xl font-black tracking-tight sm:text-3xl">{t.archive}</h1>
         <p className="text-muted-foreground">{t.archiveDesc}</p>
       </div>
       {past.length === 0 ? (

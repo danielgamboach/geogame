@@ -24,7 +24,7 @@ export default async function TopsHome() {
     <div className="flex flex-col gap-6 pt-4">
       <div className="flex flex-col items-start gap-3">
         <Streak serverStreak={stats?.streak} label={t.streak} days={t.days} />
-        <h1 className="text-3xl font-black tracking-tight">{t.topsGame}</h1>
+        <h1 className="text-2xl font-black tracking-tight sm:text-3xl">{t.topsGame}</h1>
         <p className="text-muted-foreground">{t.topsGameDesc}</p>
       </div>
       <section className="grid gap-4 md:grid-cols-2">

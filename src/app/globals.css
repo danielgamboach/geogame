@@ -105,11 +105,12 @@
   }
   body {
     @apply bg-background text-foreground;
+    -webkit-tap-highlight-color: transparent;
+    overscroll-behavior-y: none;
     background-image:
       radial-gradient(ellipse 80% 50% at 50% -10%, oklch(0.78 0.14 215 / 0.14), transparent),
       radial-gradient(oklch(1 0 0 / 0.035) 1px, transparent 1px);
     background-size: 100% 100%, 22px 22px;
-    background-attachment: fixed;
     min-height: 100dvh;
   }
 }

@@ -388,7 +388,7 @@ function Stat({ icon, label, value, warn }: { icon: React.ReactNode; label: stri
         {icon}
         {label}
       </span>
-      <span className={cn("font-mono text-lg font-bold tabular-nums", warn && "animate-pulse text-destructive")}>{value}</span>
+      <span className={cn("font-mono text-base font-bold tabular-nums sm:text-lg", warn && "animate-pulse text-destructive")}>{value}</span>
     </div>
   );
 }

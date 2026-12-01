@@ -11,7 +11,14 @@ export const metadata: Metadata = {
   description: "Trivia geográfica diaria · Daily geography trivia",
 };
 
-export const viewport: Viewport = { themeColor: "#121a2b" };
+export const viewport: Viewport = {
+  themeColor: "#121a2b",
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  // El teclado móvil redimensiona el contenido: el input no queda tapado.
+  interactiveWidget: "resizes-content",
+};
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
   const locale = await getLocale();
@@ -19,7 +26,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
     <html lang={locale} className="dark">
       <body className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}>
         <Header />
-        <main className="mx-auto w-full max-w-5xl px-4 pb-16">{children}</main>
+        <main className="mx-auto w-full max-w-5xl px-4 pb-[max(4rem,env(safe-area-inset-bottom))]">{children}</main>
         <Toaster />
       </body>
     </html>
