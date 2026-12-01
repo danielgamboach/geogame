@@ -4,7 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ImagePlus, Plus } from "lucide-react";
 import { toast } from "sonner";
-import type { GuideCountry, GuideVariant } from "@/lib/guide";
+import type { GuideClue, GuideCountry, GuideVariant } from "@/lib/guide";
 import { VariantSelect } from "@/components/guide/variant-select";
 import { REGION_NAMES } from "@/data/regions";
 import { createClient } from "@/lib/supabase/client";
@@ -26,22 +26,27 @@ export function ClueForm({
   presetCountry,
   compact,
   variants = [],
+  clue,
+  onSaved,
 }: {
   topic: string;
   countries: Pick<GuideCountry, "code" | "name_es">[];
   presetCountry?: string;
   compact?: boolean;
   variants?: GuideVariant[];
+  /** Si viene, el formulario edita esta pista en vez de crear una. */
+  clue?: GuideClue;
+  onSaved?: () => void;
 }) {
   const router = useRouter();
-  const [code, setCode] = useState(presetCountry ?? "");
-  const [region, setRegion] = useState(NATIONAL);
-  const [title, setTitle] = useState("");
-  const [variant, setVariant] = useState("");
-  const [body, setBody] = useState("");
+  const [code, setCode] = useState(presetCountry ?? clue?.country_code ?? "");
+  const [region, setRegion] = useState(clue?.region ?? NATIONAL);
+  const [title, setTitle] = useState(clue?.title ?? "");
+  const [variant, setVariant] = useState(clue?.variant ?? "");
+  const [body, setBody] = useState(clue?.body ?? "");
   const [file, setFile] = useState<File | null>(null);
   const [imageUrl, setImageUrl] = useState("");
-  const [source, setSource] = useState("");
+  const [source, setSource] = useState(clue?.source_url ?? "");
   const [saving, setSaving] = useState(false);
   const regions = REGION_NAMES[code];
   const [catalog, setCatalog] = useState(variants);
@@ -65,19 +70,25 @@ export function ClueForm({
           }
           image = `storage:${path}`;
         }
-        const { error } = await supabase.from("guide_clues").insert({
-          topic_slug: topic,
-          country_code: code,
+        const fields = {
           region: region === NATIONAL ? null : region,
           title: title.trim() || null,
           variant: variant.trim() || null,
           body: body.trim() || null,
-          image_url: image,
           source_url: source.trim() || null,
-        });
+        };
+        const { error } = clue
+          ? // Al editar, la imagen solo cambia si se sube o pega una nueva.
+            await supabase.from("guide_clues").update(image ? { ...fields, image_url: image } : fields).eq("id", clue.id)
+          : await supabase.from("guide_clues").insert({ ...fields, topic_slug: topic, country_code: code, image_url: image });
         setSaving(false);
         if (error) return toast.error(error.message);
-        toast.success("Pista agregada");
+        toast.success(clue ? "Pista actualizada" : "Pista agregada");
+        if (clue) {
+          onSaved?.();
+          router.refresh();
+          return;
+        }
         setTitle("");
         setBody("");
         setFile(null);
@@ -85,7 +96,7 @@ export function ClueForm({
         router.refresh();
       }}
     >
-      <h2 className="inline-flex items-center gap-2 text-sm font-bold"><Plus className="size-4" /> Agregar pista</h2>
+      {!clue && <h2 className="inline-flex items-center gap-2 text-sm font-bold"><Plus className="size-4" /> Agregar pista</h2>}
 
       <div className="grid gap-3 sm:grid-cols-2">
         {!presetCountry && (
@@ -124,12 +135,32 @@ export function ClueForm({
       <Textarea placeholder="Descripción" value={body} onChange={(e) => setBody(e.target.value)} rows={compact ? 2 : 3} />
       <label className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed px-3 py-3 text-sm text-muted-foreground hover:border-primary">
         <ImagePlus className="size-4" />
-        {file ? file.name : "Subir imagen (SVG, PNG, JPG)"}
+        {file ? file.name : clue?.image_url ? "Reemplazar imagen (SVG, PNG, JPG)" : "Subir imagen (SVG, PNG, JPG)"}
         <input type="file" accept="image/svg+xml,image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => setFile(e.target.files?.[0] ?? null)} />
       </label>
       {!file && <Input placeholder="…o URL de imagen" value={imageUrl} onChange={(e) => setImageUrl(e.target.value)} />}
       <Input placeholder="URL de la fuente (Plonkit, GeoTips…)" value={source} onChange={(e) => setSource(e.target.value)} />
-      <Button disabled={saving} className="self-start">Guardar pista</Button>
+      <div className="flex items-center gap-2">
+        <Button disabled={saving}>{clue ? "Guardar cambios" : "Guardar pista"}</Button>
+        {clue && (
+          <Button
+            type="button"
+            variant="ghost"
+            className="ml-auto text-destructive"
+            disabled={saving}
+            onClick={async () => {
+              if (!confirm("¿Eliminar esta pista?")) return;
+              const { error } = await createClient().from("guide_clues").delete().eq("id", clue.id);
+              if (error) return toast.error(error.message);
+              toast.success("Pista eliminada");
+              onSaved?.();
+              router.refresh();
+            }}
+          >
+            Eliminar
+          </Button>
+        )}
+      </div>
     </form>
   );
 }

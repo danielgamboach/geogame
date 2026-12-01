@@ -15,6 +15,7 @@ import { CountryShape } from "@/components/game/country-shape";
 import { AccessGate } from "../../access-gate";
 import { CountryEditor } from "./country-editor";
 import { QuickAdd } from "./quick-add";
+import { EditClue } from "./edit-clue";
 import { ImagePlaceholder } from "@/components/guide/image-placeholder";
 
 export const dynamic = "force-dynamic";
@@ -125,13 +126,14 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
                     ) : (
                       <ImagePlaceholder className="h-28 w-32 shrink-0" />
                     )}
-                    <div className="min-w-0 text-sm">
+                    <div className="min-w-0 flex-1 text-sm">
                       {cl.title && <div className="font-semibold">{cl.title}</div>}
                       {cl.body && <p className="text-muted-foreground">{cl.body}</p>}
                       {cl.source_url && (
                         <a href={cl.source_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 text-xs text-primary">Fuente <ExternalLink className="size-3" /></a>
                       )}
                     </div>
+                    {isAdmin && <EditClue clue={cl} variants={variants.filter((v) => v.topic_slug === t.slug)} countryName={c.name_es} />}
                   </div>
                 ))}
                 {isAdmin && <QuickAdd topic={t.slug} country={{ code: c.code, name_es: c.name_es }} variants={variants} />}
