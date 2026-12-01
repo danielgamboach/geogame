@@ -123,7 +123,7 @@ export function GuessCountry({ locale, t, userId }: { locale: Locale; t: Dict; u
           <li>2. {t.guessRule2}</li>
           <li>3. {t.guessRule3}</li>
         </ol>
-        <Button size="lg" variant="accent" className="h-14 text-lg" onClick={start}>
+        <Button size="lg" variant="coral" className="h-14 text-lg" onClick={start}>
           <Flame /> {t.start}
         </Button>
       </div>
@@ -179,7 +179,7 @@ export function GuessCountry({ locale, t, userId }: { locale: Locale; t: Dict; u
           <div className="text-xl tracking-widest">{guesses.map((g) => square(g.pct)).join("")}</div>
           <div className="grid w-full grid-cols-2 gap-2">
             <Button size="lg" variant="secondary" onClick={share}><Share2 /> {t.share}</Button>
-            <Button size="lg" variant="accent" onClick={start}><RotateCcw /> {t.playAgain}</Button>
+            <Button size="lg" variant="coral" onClick={start}><RotateCcw /> {t.playAgain}</Button>
           </div>
         </motion.div>
       ) : (

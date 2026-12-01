@@ -6,7 +6,7 @@ const COLORS = {
   weekly: "from-weekly/30 border-weekly/50 [--c:var(--weekly)]",
   practice: "from-practice/25 border-practice/40 [--c:var(--practice)]",
   archive: "from-archive/25 border-archive/40 [--c:var(--archive)]",
-  accent: "from-accent/30 border-accent/50 [--c:var(--accent)]",
+  accent: "from-coral/30 border-coral/50 [--c:var(--coral)]",
 };
 
 /** Tarjeta de juego: solo ícono y nombre. */

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
 
 export function RequestForm() {
   const router = useRouter();
@@ -27,14 +28,12 @@ export function RequestForm() {
         }
       }}
     >
-      <textarea
-        value={note}
+      <Textarea value={note}
         onChange={(e) => setNote(e.target.value)}
         maxLength={500}
         rows={3}
         placeholder="¿Quién eres? (opcional)"
-        className="w-full rounded-md border border-input bg-input/40 px-3 py-2 text-base outline-none focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50"
-      />
+        />
       <Button size="lg" disabled={loading}>Solicitar acceso</Button>
     </form>
   );

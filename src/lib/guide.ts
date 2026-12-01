@@ -40,7 +40,7 @@ export const COVERAGE: Record<string, { label: string; color: string }> = {
 
 export const DRIVING: Record<string, { label: string; color: string }> = {
   right: { label: "Derecha", color: "var(--primary)" },
-  left: { label: "Izquierda", color: "var(--accent)" },
+  left: { label: "Izquierda", color: "var(--coral)" },
 };
 
 export const GENS: Record<string, string> = {

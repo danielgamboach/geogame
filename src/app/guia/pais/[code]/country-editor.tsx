@@ -8,7 +8,10 @@ import { COVERAGE, GENS, KIND, type GuideCountry } from "@/lib/guide";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { cn } from "@/lib/utils";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select as UISelect, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
 
 /** Edición rápida de la ficha del país (solo admin; la RLS lo vuelve a comprobar). */
 export function CountryEditor({ country }: { country: GuideCountry }) {
@@ -28,7 +31,7 @@ export function CountryEditor({ country }: { country: GuideCountry }) {
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-2xl border border-primary/40 bg-card p-4"
+      className="flex flex-col gap-4 rounded-xl border bg-card p-4"
       onSubmit={async (e) => {
         e.preventDefault();
         setSaving(true);
@@ -74,27 +77,17 @@ export function CountryEditor({ country }: { country: GuideCountry }) {
         <Field label="Subregión"><Input value={c.subregion ?? ""} onChange={(e) => set("subregion", e.target.value)} /></Field>
       </div>
       <Field label="Cámaras">
-        <div className="flex flex-wrap gap-1.5">
-          {Object.entries(GENS).map(([k, label]) => {
-            const on = c.camera_gens.includes(k);
-            return (
-              <button
-                key={k}
-                type="button"
-                onClick={() => set("camera_gens", on ? c.camera_gens.filter((g) => g !== k) : [...c.camera_gens, k])}
-                className={cn("rounded-full border px-3 py-1 text-xs font-semibold", on ? "border-primary bg-primary text-primary-foreground" : "text-muted-foreground")}
-              >
-                {label}
-              </button>
-            );
-          })}
-        </div>
+        <ToggleGroup type="multiple" value={c.camera_gens} onValueChange={(v) => set("camera_gens", v)} variant="outline" size="sm" className="flex flex-wrap justify-start gap-1 *:data-[slot=toggle-group-item]:rounded-md! *:data-[slot=toggle-group-item]:border-l!">
+          {Object.entries(GENS).map(([k, label]) => (
+            <ToggleGroupItem key={k} value={k} className="h-7 flex-none px-2 text-xs data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">{label}</ToggleGroupItem>
+          ))}
+        </ToggleGroup>
       </Field>
       <Field label="Idiomas (separados por coma)">
         <Input value={c.languages.join(", ")} onChange={(e) => set("languages", e.target.value.split(",").map((s) => s.trim()).filter(Boolean))} />
       </Field>
       <Field label="Notas">
-        <textarea value={c.notes ?? ""} onChange={(e) => set("notes", e.target.value)} rows={4} className="w-full rounded-md border border-input bg-input/40 px-3 py-2 text-base outline-none focus-visible:border-ring" />
+        <Textarea value={c.notes ?? ""} onChange={(e) => set("notes", e.target.value)} rows={4} />
       </Field>
       <div className="flex gap-2">
         <Button disabled={saving}>Guardar</Button>
@@ -106,17 +99,21 @@ export function CountryEditor({ country }: { country: GuideCountry }) {
 
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <label className="flex flex-col gap-1 text-sm">
-      <span className="text-xs font-semibold text-muted-foreground">{label}</span>
+    <div className="flex flex-col gap-1.5">
+      <Label className="text-xs text-muted-foreground">{label}</Label>
       {children}
-    </label>
+    </div>
   );
 }
 
+/** Select de shadcn/ui; el valor vacío se representa con "_" porque Radix no admite "". */
 function Select({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: [string, string][] }) {
   return (
-    <select value={value} onChange={(e) => onChange(e.target.value)} className="h-10 rounded-md border border-input bg-input/40 px-2 text-base">
-      {options.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-    </select>
+    <UISelect value={value || "_"} onValueChange={(v) => onChange(v === "_" ? "" : v)}>
+      <SelectTrigger className="w-full"><SelectValue /></SelectTrigger>
+      <SelectContent>
+        {options.map(([v, l]) => <SelectItem key={v || "_"} value={v || "_"}>{l}</SelectItem>)}
+      </SelectContent>
+    </UISelect>
   );
 }

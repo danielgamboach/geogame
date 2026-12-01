@@ -16,7 +16,7 @@ export function Streak({ serverStreak, label, days }: { serverStreak?: number | 
   if (n === null) return null;
   return (
     <div className="inline-flex items-center gap-2 rounded-full border bg-card px-3 py-1.5 text-sm font-semibold">
-      <Flame className={n > 0 ? "size-4 text-accent animate-float" : "size-4 text-muted-foreground"} />
+      <Flame className={n > 0 ? "size-4 text-coral animate-float" : "size-4 text-muted-foreground"} />
       {label}: <span className="font-mono">{n}</span> {days}
     </div>
   );

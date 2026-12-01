@@ -3,7 +3,10 @@
 import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { COVERAGE, DRIVING, GENS, LAYERS, NO_DATA, layerValue, legendFor, type Layer } from "@/lib/guide";
-import { cn } from "@/lib/utils";
+import { LayoutGrid, Map as MapIcon } from "lucide-react";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Card, CardContent } from "@/components/ui/card";
 import { WorldMap } from "./world-map";
 import { Flag } from "./flag";
 import { CountryCards } from "./country-cards";
@@ -31,25 +34,20 @@ export function GuideExplorer() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="inline-flex rounded-full border bg-card p-1">
-          {([["map", "Mapa"], ["cards", "Fichas"]] as const).map(([k, l]) => (
-            <button key={k} onClick={() => setView(k)} className={cn("rounded-full px-4 py-1.5 text-sm font-semibold", view === k ? "bg-primary text-primary-foreground" : "text-muted-foreground")}>
-              {l}
-            </button>
-          ))}
-        </div>
+        <Tabs value={view} onValueChange={(v) => setView(v as "map" | "cards")}>
+          <TabsList>
+            <TabsTrigger value="map"><MapIcon /> Mapa</TabsTrigger>
+            <TabsTrigger value="cards"><LayoutGrid /> Fichas</TabsTrigger>
+          </TabsList>
+        </Tabs>
         {view === "map" && (
-          <div className="flex flex-wrap gap-1.5">
+          <ToggleGroup type="single" value={layer} onValueChange={(v) => v && setLayer(v as Layer)} variant="outline" size="sm">
             {LAYERS.map((l) => (
-              <button
-                key={l.id}
-                onClick={() => setLayer(l.id)}
-                className={cn("rounded-full border px-3 py-1 text-xs font-semibold", layer === l.id ? "border-primary bg-primary/15 text-foreground" : "bg-card text-muted-foreground hover:text-foreground")}
-              >
+              <ToggleGroupItem key={l.id} value={l.id} className="px-3 text-xs">
                 {l.label}
-              </button>
+              </ToggleGroupItem>
             ))}
-          </div>
+          </ToggleGroup>
         )}
       </div>
 
@@ -116,9 +114,11 @@ export function GuideExplorer() {
 
 function Stat({ label, value }: { label: string; value: number }) {
   return (
-    <div className="rounded-xl border bg-card p-3">
-      <div className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{label}</div>
-      <div className="font-mono text-2xl font-black">{value}</div>
-    </div>
+    <Card className="gap-1 py-3">
+      <CardContent className="px-3">
+        <div className="text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">{label}</div>
+        <div className="font-mono text-2xl font-black">{value}</div>
+      </CardContent>
+    </Card>
   );
 }

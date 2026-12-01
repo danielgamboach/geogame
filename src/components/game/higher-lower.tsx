@@ -114,7 +114,7 @@ export function HigherLower({ locale, t, userId }: { locale: Locale; t: Dict; us
     return (
       <div className="mx-auto flex max-w-md flex-col items-center gap-4 py-6 text-center">
         {best > 0 && <p className="text-muted-foreground">{t.best}: <b className="font-mono text-foreground">{best}</b></p>}
-        <Button size="lg" variant="accent" className="h-14 w-full text-lg" onClick={start}>
+        <Button size="lg" variant="coral" className="h-14 w-full text-lg" onClick={start}>
           <Flame /> {t.start}
         </Button>
       </div>
@@ -128,7 +128,7 @@ export function HigherLower({ locale, t, userId }: { locale: Locale; t: Dict; us
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-4">
       <div className="flex items-center justify-between text-sm">
-        <span className="inline-flex items-center gap-1 font-mono font-bold"><Flame className="size-4 text-accent" /> {streak}</span>
+        <span className="inline-flex items-center gap-1 font-mono font-bold"><Flame className="size-4 text-coral" /> {streak}</span>
         <span className="font-mono text-muted-foreground"><Trophy className="mr-1 inline size-4 text-gold" />{t.best}: {Math.max(best, streak)}</span>
       </div>
 
@@ -155,7 +155,7 @@ export function HigherLower({ locale, t, userId }: { locale: Locale; t: Dict; us
           <div className="text-sm text-muted-foreground">{t.streak}</div>
           <div className="text-5xl font-black">{streak}</div>
           {streak > 0 && streak >= best && <div className="text-sm font-bold text-gold">{t.newBest}</div>}
-          <Button size="lg" variant="accent" className="w-full" onClick={start}>
+          <Button size="lg" variant="coral" className="w-full" onClick={start}>
             <RotateCcw /> {t.playAgain}
           </Button>
         </motion.div>
@@ -164,7 +164,7 @@ export function HigherLower({ locale, t, userId }: { locale: Locale; t: Dict; us
           <Button size="lg" className="h-14 text-lg" disabled={!!reveal} onClick={() => guess("higher")}>
             <ArrowUp /> {t.higher}
           </Button>
-          <Button size="lg" variant="accent" className="h-14 text-lg" disabled={!!reveal} onClick={() => guess("lower")}>
+          <Button size="lg" variant="coral" className="h-14 text-lg" disabled={!!reveal} onClick={() => guess("lower")}>
             <ArrowDown /> {t.lower}
           </Button>
         </div>

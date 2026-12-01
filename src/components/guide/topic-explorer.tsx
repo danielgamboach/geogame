@@ -42,7 +42,7 @@ export function TopicExplorer({ clues, countries }: { clues: GuideClue[]; countr
     <div className="flex flex-col gap-5">
       <WorldMap
         highlight={focus ?? undefined}
-        fill={(code) => (focus ? (focus.has(code) ? "var(--accent)" : byCountry.has(code) ? "oklch(0.4 0.06 215)" : NO_DATA) : byCountry.has(code) ? (continent && names.get(code)?.continent !== continent ? "oklch(0.4 0.06 215)" : "var(--primary)") : NO_DATA)}
+        fill={(code) => (focus ? (focus.has(code) ? "var(--coral)" : byCountry.has(code) ? "oklch(0.4 0.06 215)" : NO_DATA) : byCountry.has(code) ? (continent && names.get(code)?.continent !== continent ? "oklch(0.4 0.06 215)" : "var(--primary)") : NO_DATA)}
         onSelect={(code) => byCountry.has(code) && router.push(`/guia/pais/${code}`)}
         tooltip={(code, name) => {
           const list = byCountry.get(code);
@@ -84,7 +84,7 @@ export function TopicExplorer({ clues, countries }: { clues: GuideClue[]; countr
                 onClick={() => setFocus((f) => (f && g.codes.every((c) => f.has(c)) ? null : new Set(g.codes)))}
                 className={cn(
                   "flex cursor-pointer flex-col items-center gap-2 rounded-xl border bg-card p-3 transition-colors",
-                  focus && g.codes.every((c) => focus.has(c)) && "border-accent"
+                  focus && g.codes.every((c) => focus.has(c)) && "border-coral"
                 )}
               >
                 <ClueVisual v={g.visual} className="h-24 w-auto" />

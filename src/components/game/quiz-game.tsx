@@ -170,7 +170,7 @@ export function QuizGame({ kind, locale, t, userId }: { kind: QuizKind; locale: 
           ))}
         </ul>
         <div className="flex gap-2">
-          <Button size="lg" variant="accent" className="flex-1" onClick={() => start(level)}>
+          <Button size="lg" variant="coral" className="flex-1" onClick={() => start(level)}>
             <RotateCcw /> {t.playAgain}
           </Button>
           <Button size="lg" variant="secondary" onClick={() => setLevel(null)}>
@@ -187,7 +187,7 @@ export function QuizGame({ kind, locale, t, userId }: { kind: QuizKind; locale: 
         <span className="font-mono font-bold">{round + 1}/{ROUNDS}</span>
         <AnimatePresence>
           {streak > 1 && (
-            <motion.span key={streak} initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }} className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-xs font-black text-accent-foreground">
+            <motion.span key={streak} initial={{ scale: 0.4, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} exit={{ opacity: 0 }} className="inline-flex items-center gap-1 rounded-full bg-coral px-2 py-0.5 text-xs font-black text-coral-foreground">
               <Zap className="size-3" /> x{streak}
             </motion.span>
           )}
@@ -300,10 +300,10 @@ function LevelCard({ title, desc, onClick, color }: { title: string; desc: strin
       onClick={onClick}
       className={cn(
         "group flex flex-col items-start gap-3 rounded-2xl border bg-gradient-to-br to-card p-6 text-left transition-all hover:-translate-y-1",
-        color === "success" ? "from-success/20 border-success/40" : "from-accent/20 border-accent/40"
+        color === "success" ? "from-success/20 border-success/40" : "from-coral/20 border-coral/40"
       )}
     >
-      <Flame className={color === "success" ? "size-7 text-success" : "size-7 text-accent"} />
+      <Flame className={color === "success" ? "size-7 text-success" : "size-7 text-coral"} />
       <div className="text-2xl font-black">{title}</div>
       <div className="text-sm text-muted-foreground">{desc}</div>
     </button>

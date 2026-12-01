@@ -2,7 +2,9 @@
 
 import { DEFAULTS, type BollardVisual, type LineStyle, type PedestrianVisual, type Reflector, type RoadVisual, type Visual } from "./types";
 import { ClueVisual } from "./visual";
-import { cn } from "@/lib/utils";
+import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
+import { Toggle as UIToggle } from "@/components/ui/toggle";
+import { Label } from "@/components/ui/label";
 
 const PANELS: [string, string][] = [["blue", "Azul"], ["blue-dark", "Azul oscuro"], ["blue-bright", "Azul eléctrico"], ["blue-light", "Celeste"]];
 const LINE_STYLES: [LineStyle, string][] = [["solid", "Continua"], ["dashed", "Discontinua"], ["double", "Doble"], ["solid-dashed", "Mixta"], ["none", "Sin línea"]];
@@ -95,7 +97,7 @@ function BollardControls({ v, set }: { v: BollardVisual; set: (v: Visual) => voi
 function Row({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div className="flex flex-col gap-1">
-      {label && <span className="text-xs font-semibold text-muted-foreground">{label}</span>}
+      {label && <Label className="text-xs text-muted-foreground">{label}</Label>}
       {children}
     </div>
   );
@@ -103,18 +105,27 @@ function Row({ label, children }: { label: string; children: React.ReactNode }) 
 
 function Chips<T extends string>({ value, onChange, options }: { value: T | string; onChange: (v: T) => void; options: [T, string][] }) {
   return (
-    <div className="flex flex-wrap gap-1.5">
+    <ToggleGroup
+      type="single"
+      value={value}
+      onValueChange={(v) => v && onChange(v as T)}
+      variant="outline"
+      size="sm"
+      className="flex flex-wrap justify-start gap-1 *:data-[slot=toggle-group-item]:rounded-md! *:data-[slot=toggle-group-item]:border-l!"
+    >
       {options.map(([k, l]) => (
-        <Toggle key={k} on={value === k} onClick={() => onChange(k)}>{l}</Toggle>
+        <ToggleGroupItem key={k} value={k} className="h-7 flex-none px-2 text-xs data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
+          {l}
+        </ToggleGroupItem>
       ))}
-    </div>
+    </ToggleGroup>
   );
 }
 
 function Toggle({ on, onClick, children }: { on: boolean; onClick: () => void; children: React.ReactNode }) {
   return (
-    <button type="button" onClick={onClick} className={cn("rounded-full border px-2.5 py-1 text-xs font-semibold transition-colors", on ? "border-primary bg-primary text-primary-foreground" : "bg-card text-muted-foreground hover:text-foreground")}>
+    <UIToggle pressed={on} onPressedChange={onClick} variant="outline" size="sm" className="h-7 px-2 text-xs data-[state=on]:bg-primary data-[state=on]:text-primary-foreground">
       {children}
-    </button>
+    </UIToggle>
   );
 }

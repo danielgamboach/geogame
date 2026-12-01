@@ -99,7 +99,7 @@ export function ResultDialog({
           ))}
         </div>
 
-        <Button variant="accent" size="lg" onClick={share}>
+        <Button variant="coral" size="lg" onClick={share}>
           <Share2 /> {t.share}
         </Button>
 

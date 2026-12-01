@@ -219,7 +219,7 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
                   initial={{ scale: 0.4, opacity: 0, rotate: -12 }}
                   animate={{ scale: 1, opacity: 1, rotate: 0 }}
                   exit={{ opacity: 0 }}
-                  className="inline-flex items-center gap-1 rounded-full bg-accent px-2 py-0.5 text-xs font-black text-accent-foreground"
+                  className="inline-flex items-center gap-1 rounded-full bg-coral px-2 py-0.5 text-xs font-black text-coral-foreground"
                 >
                   <Zap className="size-3" /> x{combo}
                 </motion.span>
@@ -261,7 +261,7 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
             </AnimatePresence>
           </div>
         ) : status === "ready" ? (
-          <Button size="lg" variant="accent" className="h-14 text-lg" onClick={start}>
+          <Button size="lg" variant="coral" className="h-14 text-lg" onClick={start}>
             <Flame /> {t.start}
           </Button>
         ) : (
@@ -270,7 +270,7 @@ export function Game({ top, mode, challengeId, challengeDate, locale, t, userId,
               <Trophy /> {t.result}
             </Button>
             {onNext ? (
-              <Button size="lg" variant="accent" onClick={onNext}>
+              <Button size="lg" variant="coral" onClick={onNext}>
                 <Shuffle /> {t.nextTop}
               </Button>
             ) : (

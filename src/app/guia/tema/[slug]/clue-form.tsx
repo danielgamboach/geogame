@@ -8,6 +8,8 @@ import type { GuideCountry } from "@/lib/guide";
 import { createClient } from "@/lib/supabase/client";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { VisualBuilder } from "@/components/guide/visuals/visual-builder";
 import type { Visual } from "@/components/guide/visuals/types";
 
@@ -25,7 +27,7 @@ export function ClueForm({ topic, countries, defaultVisual }: { topic: string; c
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-2xl border border-primary/40 bg-card p-4"
+      className="flex flex-col gap-3 rounded-xl border bg-card p-4"
       onSubmit={async (e) => {
         e.preventDefault();
         if (!code) return toast.error("Elige un país");
@@ -62,12 +64,14 @@ export function ClueForm({ topic, countries, defaultVisual }: { topic: string; c
       }}
     >
       <h2 className="inline-flex items-center gap-2 font-bold"><Plus className="size-4" /> Agregar pista</h2>
-      <select value={code} onChange={(e) => setCode(e.target.value)} className="h-10 rounded-md border border-input bg-input/40 px-2 text-base">
-        <option value="">País…</option>
-        {countries.map((c) => <option key={c.code} value={c.code}>{c.name_es}</option>)}
-      </select>
+      <Select value={code} onValueChange={setCode}>
+        <SelectTrigger className="w-full"><SelectValue placeholder="País…" /></SelectTrigger>
+        <SelectContent>
+          {countries.map((c) => <SelectItem key={c.code} value={c.code}>{c.name_es}</SelectItem>)}
+        </SelectContent>
+      </Select>
       <Input placeholder="Título (ej. Franjas amarillas y blancas)" value={title} onChange={(e) => setTitle(e.target.value)} />
-      <textarea placeholder="Descripción" value={body} onChange={(e) => setBody(e.target.value)} rows={3} className="w-full rounded-md border border-input bg-input/40 px-3 py-2 text-base outline-none focus-visible:border-ring" />
+      <Textarea placeholder="Descripción" value={body} onChange={(e) => setBody(e.target.value)} rows={3} />
       <VisualBuilder value={visual} onChange={setVisual} />
       <label className="flex cursor-pointer items-center gap-2 rounded-md border border-dashed px-3 py-3 text-sm text-muted-foreground hover:border-primary">
         <ImagePlus className="size-4" />

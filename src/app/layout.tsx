@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { GeistSans } from "geist/font/sans";
 import { GeistMono } from "geist/font/mono";
 import { Toaster } from "@/components/ui/sonner";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import { Header } from "@/components/site/header";
 import { getLocale } from "@/lib/i18n/server";
 import "./globals.css";
@@ -25,9 +26,11 @@ export default async function RootLayout({ children }: { children: React.ReactNo
   return (
     <html lang={locale} className="dark">
       <body className={`${GeistSans.variable} ${GeistMono.variable} font-sans antialiased`}>
+        <TooltipProvider delayDuration={300}>
         <Header />
         <main className="mx-auto w-full max-w-5xl px-4 pb-[max(4rem,env(safe-area-inset-bottom))]">{children}</main>
-        <Toaster />
+        <Toaster theme="dark" position="top-center" />
+        </TooltipProvider>
       </body>
     </html>
   );
