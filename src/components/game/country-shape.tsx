@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { cn } from "@/lib/utils";
 
-const cache = new Map<string, { d: string; viewBox: string }>();
+const cache = new Map<string, { d: string; viewBox: string } | false>();
 
 /** Silueta del país (Natural Earth) cargada bajo demanda. */
 export function CountryShape({ code, className }: { code: string; className?: string }) {
@@ -13,7 +13,8 @@ export function CountryShape({ code, className }: { code: string; className?: st
     setShape(null);
     let alive = true;
     fetch(`/shapes/${code}.json`)
-      .then((r) => r.json())
+      .then((r) => (r.ok ? r.json() : false))
+      .catch(() => false)
       .then((s) => {
         cache.set(code, s);
         if (alive) setShape(s);
@@ -23,6 +24,8 @@ export function CountryShape({ code, className }: { code: string; className?: st
     };
   }, [code]);
 
+  // Territorios sin silueta: no se muestra nada.
+  if (shape === false) return null;
   if (!shape) return <div className={cn("animate-pulse rounded-xl bg-muted", className)} />;
   return (
     <svg viewBox={shape.viewBox} className={className} preserveAspectRatio="xMidYMid meet" aria-hidden>
