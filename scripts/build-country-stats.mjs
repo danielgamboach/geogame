@@ -12,7 +12,9 @@ const wc = require("world-countries");
 const pop = require("country-json/src/country-by-population.json");
 const abbr = require("country-json/src/country-by-abbreviation.json");
 
-const nameToCode = new Map(abbr.map((a) => [a.country, a.abbreviation]));
+// La fuente usa "UK" para el Reino Unido y "GB" para Irlanda del Norte; "TP" es Timor Oriental.
+const FIX = { "United Kingdom": "GB", "Northern Ireland": null, "East Timor": "TL" };
+const nameToCode = new Map(abbr.map((a) => [a.country, a.country in FIX ? FIX[a.country] : a.abbreviation]));
 // Población faltante en la fuente (Banco Mundial 2018).
 const popByCode = new Map([["TL", 1267972]]);
 for (const p of pop) {

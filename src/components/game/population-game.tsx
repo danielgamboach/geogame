@@ -18,8 +18,26 @@ import { cn } from "@/lib/utils";
 const S = STATS as Record<string, { pop: number | null }>;
 const ROUNDS = 10;
 const BEST_KEY = "geogame:pop-best";
-// Slider en escala logarítmica: de 1.000 a 1.500 millones de habitantes.
-const MIN = 3, MAX = Math.log10(1.5e9);
+// Valores redondos de 1.000 a 1.500 millones: el slider salta entre ellos (escala logarítmica).
+const NICE = [1, 1.2, 1.5, 2, 2.5, 3, 4, 5, 6, 7, 8];
+const STEPS = [3, 4, 5, 6, 7, 8, 9].flatMap((e) => NICE.map((m) => Math.round(m * 10 ** e))).filter((n) => n <= 1.5e9);
+const MID = STEPS.indexOf(1e6);
+const TICKS = [1e3, 1e5, 1e7, 1e9];
+// Países conocidos como referencia ("parecido a…").
+const REFS = ["CR", "MX", "ES", "AR", "US", "BR", "CN", "IN", "DE", "FR", "GB", "JP", "CO", "CL", "PE", "PA", "UY", "IS", "MT", "LU", "NG", "EG", "CA", "AU", "IT"];
+/** Posición fraccionaria de un número dentro de STEPS, para ubicar marcas y la respuesta. */
+function idxOf(n: number) {
+  const l = Math.log10(n);
+  if (n <= STEPS[0]) return 0;
+  for (let i = 1; i < STEPS.length; i++) {
+    if (n <= STEPS[i]) {
+      const a = Math.log10(STEPS[i - 1]), b = Math.log10(STEPS[i]);
+      return i - 1 + (l - a) / (b - a);
+    }
+  }
+  return STEPS.length - 1;
+}
+const pctOf = (n: number) => (idxOf(n) / (STEPS.length - 1)) * 100;
 const POOL = UN_CODES.filter((c) => (S[c]?.pop ?? 0) > 0);
 
 /** 100 puntos si aciertas exacto; 0 si te equivocas por un factor de 10 o más. */
@@ -40,7 +58,7 @@ function shuffle(n: number) {
 export function PopulationGame({ locale, t, userId }: { locale: Locale; t: Dict; userId?: string | null }) {
   const [codes, setCodes] = useState<string[] | null>(null);
   const [round, setRound] = useState(0);
-  const [log, setLog] = useState((MIN + MAX) / 2);
+  const [log, setLog] = useState(MID);
   const [results, setResults] = useState<{ code: string; guess: number; pts: number }[]>([]);
   const [revealed, setRevealed] = useState(false);
   const [best, setBest] = useState(0);
@@ -53,14 +71,16 @@ export function PopulationGame({ locale, t, userId }: { locale: Locale; t: Dict;
   }, []);
 
   const fmt = (n: number) => new Intl.NumberFormat(locale === "es" ? "es-CR" : "en-US", { notation: n >= 1e6 ? "compact" : "standard", maximumFractionDigits: n >= 1e6 ? 1 : 0 }).format(n);
-  const guess = Math.round(10 ** log);
+  const guess = STEPS[log];
+  const num = (n: number) => n.toLocaleString("es-CR", { maximumFractionDigits: n < 10 ? 1 : 0 });
+  const word = (n: number) => (locale === "es" ? (n >= 1e6 ? `${num(n / 1e6)} M` : `${num(n / 1e3)} mil`) : fmt(n));
 
   function start() {
     setCodes(shuffle(ROUNDS));
     setRound(0);
     setResults([]);
     setRevealed(false);
-    setLog((MIN + MAX) / 2);
+    setLog(MID);
     setStartedAt(Date.now());
     sfx.start();
   }
@@ -79,7 +99,7 @@ export function PopulationGame({ locale, t, userId }: { locale: Locale; t: Dict;
     if (round + 1 < ROUNDS) {
       setRound(round + 1);
       setRevealed(false);
-      setLog((MIN + MAX) / 2);
+      setLog(MID);
       return;
     }
     const score = results.reduce((s, r) => s + r.pts, 0);
@@ -153,7 +173,8 @@ export function PopulationGame({ locale, t, userId }: { locale: Locale; t: Dict;
   const code = codes[round];
   const real = S[code].pop!;
   const last = revealed ? results[results.length - 1] : null;
-  const realPct = ((Math.log10(real) - MIN) / (MAX - MIN)) * 100;
+  const realPct = pctOf(real);
+  const ref = REFS.filter((c) => c !== code && S[c]?.pop).reduce((a, b) => (Math.abs(Math.log10(S[b].pop! / guess)) < Math.abs(Math.log10(S[a].pop! / guess)) ? b : a), REFS[0]);
   const ratio = last ? last.guess / real : 1;
 
   return (
@@ -176,20 +197,40 @@ export function PopulationGame({ locale, t, userId }: { locale: Locale; t: Dict;
       </motion.div>
 
       <div className="flex flex-col gap-5 rounded-2xl border bg-card p-5">
-        <div className="text-center font-mono text-4xl font-black tabular-nums">
-          {fmt(guess)} <span className="text-base font-normal text-muted-foreground">{t.people}</span>
+        <div className="flex items-center justify-between gap-2">
+          <Button variant="outline" size="icon" className="size-11 shrink-0 rounded-full text-xl" disabled={revealed || log === 0} onClick={() => setLog(log - 1)} aria-label="Menos">
+            −
+          </Button>
+          <div className="text-center">
+            <div className="font-mono text-4xl font-black tabular-nums">{word(guess)}</div>
+            <div className="text-xs text-muted-foreground">
+              {t.people} · {t.popLike} {countryInfo(ref).name[locale]} ({word(S[ref].pop!)})
+            </div>
+          </div>
+          <Button variant="outline" size="icon" className="size-11 shrink-0 rounded-full text-xl" disabled={revealed || log === STEPS.length - 1} onClick={() => setLog(log + 1)} aria-label="Más">
+            +
+          </Button>
         </div>
         <div className="relative">
-          <Slider min={MIN} max={MAX} step={0.005} value={[log]} onValueChange={([v]) => !revealed && setLog(v)} disabled={revealed} />
+          <Slider min={0} max={STEPS.length - 1} step={1} value={[log]} onValueChange={([v]) => !revealed && setLog(v)} disabled={revealed} />
           {revealed && (
             <motion.div initial={{ opacity: 0, y: -4 }} animate={{ opacity: 1, y: 0 }} className="pointer-events-none absolute top-1/2 -translate-x-1/2 -translate-y-1/2" style={{ left: `${realPct}%` }}>
               <div className="size-5 rounded-full border-2 border-background bg-success shadow" />
             </motion.div>
           )}
         </div>
-        <div className="flex justify-between font-mono text-[10px] text-muted-foreground">
-          {[1e3, 1e4, 1e5, 1e6, 1e7, 1e8, 1e9].map((n) => (
-            <span key={n}>{fmt(n)}</span>
+        <div className="relative h-4 font-mono text-[10px] text-muted-foreground">
+          {TICKS.map((n) => (
+            <button
+              key={n}
+              type="button"
+              disabled={revealed}
+              onClick={() => setLog(STEPS.indexOf(n))}
+              className="absolute -translate-x-1/2 whitespace-nowrap hover:text-foreground first:translate-x-0 last:-translate-x-full"
+              style={{ left: `${pctOf(n)}%` }}
+            >
+              {word(n)}
+            </button>
           ))}
         </div>
 
