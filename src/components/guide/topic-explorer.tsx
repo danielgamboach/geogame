@@ -27,6 +27,7 @@ import { cn } from "@/lib/utils";
 import { WorldMap } from "./world-map";
 import { Flag } from "./flag";
 import { visualOf } from "@/components/guide/visuals/types";
+import { Zoomable } from "./zoomable";
 import { ClueVisual } from "./visuals/visual";
 import { ImagePlaceholder } from "./image-placeholder";
 
@@ -374,6 +375,18 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
                   <span className="truncate font-semibold">{names.get(cl.country_code)?.name_es ?? cl.country_code}</span>
                   {regional.has(cl.country_code) && <MapPinned className="ml-auto size-3.5 text-muted-foreground" />}
                 </div>
+                {(visualOf(cl) || cl.image_url) ? (
+                  <Zoomable className="relative block aspect-video w-full overflow-hidden bg-secondary/40" caption={[cl.title, cl.body].filter(Boolean).join(" · ")} big={<>{visualOf(cl) ? <ClueVisual v={visualOf(cl)!} className="absolute inset-0 m-auto h-full w-auto max-w-full" /> : <img src={cl.image_url!} alt="" className="absolute inset-0 size-full object-contain" />}</>}>
+                  {visualOf(cl) ? (
+                    <ClueVisual v={visualOf(cl)!} className="absolute inset-0 m-auto h-full w-auto p-3" />
+                  ) : cl.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={cl.image_url} alt="" loading="lazy" className="absolute inset-0 m-auto size-full object-contain p-3" />
+                  ) : (
+                    <ImagePlaceholder className="absolute inset-2 h-auto w-auto" />
+                  )}
+                  </Zoomable>
+                ) : (
                 <div className="relative aspect-video overflow-hidden bg-secondary/40">
                   {visualOf(cl) ? (
                     <ClueVisual v={visualOf(cl)!} className="absolute inset-0 m-auto h-full w-auto p-3" />
@@ -384,6 +397,7 @@ export function TopicExplorer({ clues, countries, variants = [] }: { clues: Guid
                     <ImagePlaceholder className="absolute inset-2 h-auto w-auto" />
                   )}
                 </div>
+                )}
                 {(cl.title || cl.body || propLabels(cl.topic_slug, cl.props).length > 0) && (
                   <div className="flex flex-col gap-1.5 p-2.5 text-xs">
                     {cl.title && <div className="text-sm font-semibold">{cl.title}</div>}

@@ -12,6 +12,7 @@ import { Flag } from "@/components/guide/flag";
 import { TopicIcon } from "@/components/guide/topic-icon";
 import { visualOf } from "@/components/guide/visuals/types";
 import { ClueVisual } from "@/components/guide/visuals/visual";
+import { Zoomable } from "@/components/guide/zoomable";
 import { CountryShape } from "@/components/game/country-shape";
 import { AccessGate } from "../../access-gate";
 import { CountryEditor } from "./country-editor";
@@ -155,14 +156,14 @@ export default async function CountryPage({ params }: { params: Promise<{ code: 
                 {national.map((cl) => (
                   <div key={cl.id} className="flex gap-3">
                     {visualOf(cl) || cl.image_url ? (
-                      <div className="grid h-28 w-32 shrink-0 place-items-center rounded-lg bg-secondary/40 p-2">
-                        {cl && visualOf(cl) ? (
-                          <ClueVisual v={visualOf(cl)!} className="h-full w-auto" />
+                      <Zoomable className="relative h-28 w-32 shrink-0 overflow-hidden rounded-lg bg-secondary/40" caption={[cl.title, cl.body].filter(Boolean).join(" · ")} big={<>{visualOf(cl) ? <ClueVisual v={visualOf(cl)!} className="absolute inset-0 m-auto h-full w-auto max-w-full" /> : <img src={cl.image_url!} alt="" className="absolute inset-0 size-full object-contain" />}</>}>
+                        {visualOf(cl) ? (
+                          <ClueVisual v={visualOf(cl)!} className="absolute inset-0 m-auto h-full w-auto p-2" />
                         ) : (
                           // eslint-disable-next-line @next/next/no-img-element
-                          <img src={cl.image_url!} alt={cl.title ?? ""} className="h-full w-full object-contain" />
+                          <img src={cl.image_url!} alt={cl.title ?? ""} className="absolute inset-0 size-full object-contain p-2" />
                         )}
-                      </div>
+                      </Zoomable>
                     ) : (
                       <ImagePlaceholder className="h-28 w-32 shrink-0" />
                     )}

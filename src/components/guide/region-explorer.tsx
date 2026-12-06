@@ -6,6 +6,7 @@ import { REGION_NAMES } from "@/data/regions";
 import { cn } from "@/lib/utils";
 import { WorldMap } from "./world-map";
 import { visualOf } from "@/components/guide/visuals/types";
+import { Zoomable } from "./zoomable";
 import { ClueVisual } from "./visuals/visual";
 import { ImagePlaceholder } from "./image-placeholder";
 
@@ -92,6 +93,18 @@ export function RegionExplorer({ country, clues, variants = [] }: { country: str
                   {c && <span className="size-2 shrink-0 rounded-full" style={{ background: colors.get(variantOf(c))?.color }} />}
                   <span className="truncate font-semibold">{name}</span>
                 </div>
+                {c && (visualOf(c) || c.image_url) ? (
+                  <Zoomable className="relative block aspect-video w-full overflow-hidden bg-secondary/40" caption={[c.title, c.body].filter(Boolean).join(" · ")} big={<>{visualOf(c) ? <ClueVisual v={visualOf(c)!} className="absolute inset-0 m-auto h-full w-auto max-w-full" /> : <img src={c.image_url!} alt="" className="absolute inset-0 size-full object-contain" />}</>}>
+                  {c && visualOf(c) ? (
+                    <ClueVisual v={visualOf(c)!} className="absolute inset-0 m-auto h-full w-auto p-3" />
+                  ) : c?.image_url ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={c.image_url} alt="" loading="lazy" className="absolute inset-0 m-auto size-full object-contain p-3" />
+                  ) : (
+                    <ImagePlaceholder className="absolute inset-2 h-auto w-auto" label={c ? "Sin imagen" : "Sin datos"} />
+                  )}
+                  </Zoomable>
+                ) : (
                 <div className="relative aspect-video overflow-hidden bg-secondary/40">
                   {c && visualOf(c) ? (
                     <ClueVisual v={visualOf(c)!} className="absolute inset-0 m-auto h-full w-auto p-3" />
@@ -102,6 +115,7 @@ export function RegionExplorer({ country, clues, variants = [] }: { country: str
                     <ImagePlaceholder className="absolute inset-2 h-auto w-auto" label={c ? "Sin imagen" : "Sin datos"} />
                   )}
                 </div>
+                )}
               </div>
             );
           })}
