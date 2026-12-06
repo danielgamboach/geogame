@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 141 420" width="141" height="420"><svg x="0" y="0" width="141" height="388" viewBox="0 0 141 388" fill="none">
+<g clip-path="url(#SE0_clip0_2259_4070)">
+<path d="M57 64C57 55 84 55 84 64V349C75 354.333 66 354.333 57 349V64Z" fill="#F4F3ED"/>
+<path d="M78.0601 60C81.3534 60 83.3334 61.3333 84.0001 64V349C82.0001 351 80.0201 352.333 78.0601 353V60Z" fill="#D6D8D3"/>
+<path d="M70.5 68C77.9558 68 84 65.7614 84 63C84 60.2386 77.9558 58 70.5 58C63.0442 58 57 60.2386 57 63C57 65.7614 63.0442 68 70.5 68Z" fill="#FBFAF5" stroke-width="0.8" stroke="#484B4E"/>
+<path d="M63.48 76V346" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" stroke="#FBFAF5"/>
+<path d="M57 103C66 107.667 75 107.667 84 103V164C75 168.667 66 168.667 57 164V103Z" fill="#303237"/>
+<path d="M78.0601 106L84.0001 103V164L78.0601 168V106Z" fill="#22252A"/>
+<path d="M57 164C66 168.667 75 168.667 84 164" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#414449"/>
+<path d="M57 64C57 55 84 55 84 64V349C75 354.333 66 354.333 57 349V64Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#484B4E"/>
+<path d="M64.4199 110H74.4199V151H64.4199V110Z" fill="#858E95" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#202226"/>
+<path d="M65.9199 111.5H72.9199V149.5H65.9199V111.5Z" fill="#DEDFE0"/>
+<path d="M66.9199 113V148" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" stroke="#F6F6F1"/>
+<path d="M72.22 113V148" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" stroke="#AAB1B5"/>
+</g>
+<defs>
+<clipPath id="SE0_clip0_2259_4070">
+<rect width="72" height="324" fill="white" transform="translate(34.5 32)"/>
+</clipPath>
+</defs>
+</svg>
+<text x="70.5" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#94a3b8">Frente</text></svg>

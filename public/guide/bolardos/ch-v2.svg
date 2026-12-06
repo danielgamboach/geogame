@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 302 420" width="302" height="420"><svg x="0" y="0" width="141" height="388" viewBox="0 0 141 388" fill="none">
+<g clip-path="url(#CH0_clip0_2259_3769)">
+<path d="M51 91C52.3333 83 58.8333 79 70.5 79C82.1667 79 88.6667 83 90 91V349C77 354.333 64 354.333 51 349V91Z" fill="#F4F3ED"/>
+<path d="M81.4199 83C86.4733 83 89.3333 85.6667 89.9999 91V349C87.9999 351 85.1399 352.333 81.4199 353V83Z" fill="#D6D8D3"/>
+<path d="M60.3601 99V346" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" stroke="#FBFAF5"/>
+<path d="M51 148.52C64 153.853 77 154.187 90 149.52V230.52C77 235.187 64 234.853 51 229.52V148.52Z" fill="#303237"/>
+<path d="M81.4199 152.02L89.9999 149.52V230.52L81.4199 234.52V152.02Z" fill="#22252A"/>
+<path d="M51 229.52C64 234.853 77 235.187 90 230.52" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#414449"/>
+<path d="M51 91C52.3333 83 58.8333 79 70.5 79C82.1667 79 88.6667 83 90 91V349C77 354.333 64 354.333 51 349V91Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#484B4E"/>
+<path d="M61.4399 160H76.4399V225H61.4399V160Z" fill="#858E95" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#202226"/>
+<path d="M62.9399 161.5H74.9399V223.5H62.9399V161.5Z" fill="#DEDFE0"/>
+<path d="M65.1899 163V222" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" stroke="#F6F6F1"/>
+<path d="M73.1399 163V222" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" stroke="#AAB1B5"/>
+</g>
+<defs>
+<clipPath id="CH0_clip0_2259_3769">
+<rect width="72" height="324" fill="white" transform="translate(34.5 32)"/>
+</clipPath>
+</defs>
+</svg>
+<text x="70.5" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#94a3b8">Frente</text><svg x="161" y="0" width="141" height="388" viewBox="0 0 141 388" fill="none">
+<path d="M51 91C52.3333 83 58.8333 79 70.5 79C82.1667 79 88.6667 83 90 91V349C77 354.333 64 354.333 51 349V91Z" fill="#F4F3ED"/>
+<path d="M81.4199 83C86.4733 83 89.3333 85.6667 89.9999 91V349C87.9999 351 85.1399 352.333 81.4199 353V83Z" fill="#D6D8D3"/>
+<path d="M60.3601 99V346" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" stroke="#FBFAF5"/>
+<path d="M51 145.52C64 150.853 77 151.187 90 146.52V223.52C77 228.187 64 227.853 51 222.52V145.52Z" fill="#303237"/>
+<path d="M81.4199 149.02L89.9999 146.52V223.52L81.4199 227.52V149.02Z" fill="#22252A"/>
+<path d="M51 222.52C64 227.853 77 228.187 90 223.52" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#414449"/>
+<path d="M51 91C52.3333 83 58.8333 79 70.5 79C82.1667 79 88.6667 83 90 91V349C77 354.333 64 354.333 51 349V91Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#484B4E"/>
+<path d="M68.9399 169.56C71.856 169.56 74.2199 167.196 74.2199 164.28C74.2199 161.364 71.856 159 68.9399 159C66.0238 159 63.6599 161.364 63.6599 164.28C63.6599 167.196 66.0238 169.56 68.9399 169.56Z" fill="#737C82" stroke="#202226"/>
+<path d="M68.94 168.26C71.1381 168.26 72.92 166.478 72.92 164.28C72.92 162.082 71.1381 160.3 68.94 160.3C66.7419 160.3 64.96 162.082 64.96 164.28C64.96 166.478 66.7419 168.26 68.94 168.26Z" fill="#AAB1B4"/>
+<path d="M67.6201 163.957C68.2 163.957 68.6701 163.487 68.6701 162.907C68.6701 162.327 68.2 161.857 67.6201 161.857C67.0402 161.857 66.5701 162.327 66.5701 162.907C66.5701 163.487 67.0402 163.957 67.6201 163.957Z" fill="#C6CCCA"/>
+<path d="M68.9399 209C71.856 209 74.2199 206.636 74.2199 203.72C74.2199 200.804 71.856 198.44 68.9399 198.44C66.0238 198.44 63.6599 200.804 63.6599 203.72C63.6599 206.636 66.0238 209 68.9399 209Z" fill="#737C82" stroke="#202226"/>
+<path d="M68.94 207.7C71.1381 207.7 72.92 205.918 72.92 203.72C72.92 201.522 71.1381 199.74 68.94 199.74C66.7419 199.74 64.96 201.522 64.96 203.72C64.96 205.918 66.7419 207.7 68.94 207.7Z" fill="#AAB1B4"/>
+<path d="M67.6201 203.397C68.2 203.397 68.6701 202.927 68.6701 202.347C68.6701 201.767 68.2 201.297 67.6201 201.297C67.0402 201.297 66.5701 201.767 66.5701 202.347C66.5701 202.927 67.0402 203.397 67.6201 203.397Z" fill="#C6CCCA"/>
+</svg>
+<text x="231.5" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#94a3b8">Atrás</text></svg>

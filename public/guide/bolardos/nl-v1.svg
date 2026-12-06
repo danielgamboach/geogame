@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 141 420" width="141" height="420"><svg x="0" y="0" width="141" height="388" viewBox="0 0 141 388" fill="none">
+<g clip-path="url(#NL0_clip0_2259_3741)">
+<path d="M53.5 73L56.5 70H84.5L87.5 73V351L81.72 353H53.5V73Z" fill="#F4F3ED"/>
+<path d="M81.72 70L87.5 73V351L81.72 353V70Z" fill="#D6D8D3"/>
+<path d="M81.72 72V352" stroke-width="0.83" stroke-linecap="round" stroke-linejoin="round" stroke="#606365"/>
+<path d="M53.5 73L56.5 70H84.5L87.5 73V351L81.72 353H53.5V73Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#484B4E"/>
+<path d="M62.4565 98H74.4565V161H62.4565V98Z" fill="#8D262E" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#202226"/>
+<path d="M63.9565 99.5H72.9565V159.5H63.9565V99.5Z" fill="#BC343E"/>
+<path d="M65.4565 101V158" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" stroke="#D45B60"/>
+<path d="M71.8167 101V158" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" stroke="#A42B35"/>
+</g>
+<defs>
+<clipPath id="NL0_clip0_2259_3741">
+<rect width="72" height="324" fill="white" transform="translate(34.5 32)"/>
+</clipPath>
+</defs>
+</svg>
+<text x="70.5" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#94a3b8">Frente</text></svg>

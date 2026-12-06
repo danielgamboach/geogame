@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 141 420" width="141" height="420"><svg x="0" y="0" width="141" height="388" viewBox="0 0 141 388" fill="none">
+<g clip-path="url(#CZ0_clip0_2259_3816)">
+<path d="M52 74.51L59.03 67L82.71 66L89 71.92V351L82.71 353H52V74.51Z" fill="#F4F3ED"/>
+<path d="M82.71 66L89 71.92V351L82.71 353V66Z" fill="#D6D8D3"/>
+<path d="M82.71 68V352" stroke-width="0.83" stroke-linecap="round" stroke-linejoin="round" stroke="#606365"/>
+<path d="M52 116.08L82.71 120.08L89 124.08V177.08L82.71 173.08L52 169.08V116.08Z" fill="#303237"/>
+<path d="M82.71 120.08L89 124.08V177.08L82.71 173.08V120.08Z" fill="#22252A"/>
+<path d="M52 169.08L82.71 173.08L89 177.08" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#414449"/>
+<path d="M82.71 121.08V173.08" stroke-width="0.76" stroke-linecap="round" stroke-linejoin="round" stroke="#52565D"/>
+<path d="M52 74.51L59.03 67L82.71 66L89 71.92V351L82.71 353H52V74.51Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#484B4E"/>
+<path d="M59.7764 124L76.7764 124.96V162.96L59.7764 162V124Z" fill="#858E95" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#202226"/>
+<path d="M61.2764 125.5L75.2764 126.46V161.46L61.2764 160.5V125.5Z" fill="#DEDFE0"/>
+<path d="M64.0264 127.24V159.24" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" stroke="#F6F6F1"/>
+<path d="M73.0364 127.768V159.768" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" stroke="#AAB1B5"/>
+</g>
+<defs>
+<clipPath id="CZ0_clip0_2259_3816">
+<rect width="72" height="324" fill="white" transform="translate(34.5 32)"/>
+</clipPath>
+</defs>
+</svg>
+<text x="70.5" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#94a3b8">Frente</text></svg>

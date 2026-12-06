@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 302 420" width="302" height="420"><svg x="0" y="0" width="141" height="388" viewBox="0 0 141 388" fill="none">
+<g clip-path="url(#HU0_clip0_2259_3863)">
+<path d="M54.5 70L81.06 59L86.5 64V351L81.06 353H54.5V70Z" fill="#F4F3ED"/>
+<path d="M81.0601 59L86.5001 64V351L81.0601 353V59Z" fill="#D6D8D3"/>
+<path d="M81.0601 61V352" stroke-width="0.83" stroke-linecap="round" stroke-linejoin="round" stroke="#606365"/>
+<path d="M54.5 147.04L81.06 124.04L86.5 128.04V198.04L81.06 194.04L54.5 217.04V147.04Z" fill="#303237"/>
+<path d="M81.0601 124.04L86.5001 128.04V198.04L81.0601 194.04V124.04Z" fill="#22252A"/>
+<path d="M54.5 217.04L81.06 194.04L86.5 198.04" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#414449"/>
+<path d="M81.0601 125.04V194.04" stroke-width="0.76" stroke-linecap="round" stroke-linejoin="round" stroke="#52565D"/>
+<path d="M54.5 70L81.06 59L86.5 64V351L81.06 353H54.5V70Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#484B4E"/>
+<path d="M63.5769 136L73.5769 131V185L63.5769 190V136Z" fill="#8D262E" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#202226"/>
+<path d="M65.0769 137.5L72.0769 132.5V183.5L65.0769 188.5V137.5Z" fill="#BC343E"/>
+<path d="M66.0769 137.75V185.75" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" stroke="#D45B60"/>
+<path d="M71.3767 135V183" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" stroke="#A42B35"/>
+</g>
+<defs>
+<clipPath id="HU0_clip0_2259_3863">
+<rect width="72" height="324" fill="white" transform="translate(34.5 32)"/>
+</clipPath>
+</defs>
+</svg>
+<text x="70.5" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#94a3b8">Frente</text><svg x="161" y="0" width="141" height="388" viewBox="0 0 141 388" fill="none">
+<g clip-path="url(#HU1_clip0_2259_3872)">
+<path d="M52 59L82.71 72L89 77V351L82.71 353H52V59Z" fill="#F4F3ED"/>
+<path d="M82.71 72L89 77V351L82.71 353V72Z" fill="#D6D8D3"/>
+<path d="M82.71 72V352" stroke-width="0.83" stroke-linecap="round" stroke-linejoin="round" stroke="#606365"/>
+<path d="M52 116.32L82.71 132.32L89 136.32V216.32L82.71 212.32L52 196.32V116.32Z" fill="#303237"/>
+<path d="M82.71 132.32L89 136.32V216.32L82.71 212.32V132.32Z" fill="#22252A"/>
+<path d="M52 196.32L82.71 212.32L89 216.32" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#414449"/>
+<path d="M82.71 133.32V212.32" stroke-width="0.76" stroke-linecap="round" stroke-linejoin="round" stroke="#52565D"/>
+<path d="M52 59L82.71 72L89 77V351L82.71 353H52V59Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#484B4E"/>
+<path d="M62.7764 139L73.7764 142.84V198.84L62.7764 195V139Z" fill="#858E95" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#202226"/>
+<path d="M64.2764 140.5L72.2764 144.34V197.34L64.2764 193.5V140.5Z" fill="#DEDFE0"/>
+<path d="M65.5264 142.96V192.96" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" stroke="#F6F6F1"/>
+<path d="M71.3562 145.072V195.072" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" stroke="#AAB1B5"/>
+</g>
+<defs>
+<clipPath id="HU1_clip0_2259_3872">
+<rect width="72" height="324" fill="white" transform="translate(34.5 32)"/>
+</clipPath>
+</defs>
+</svg>
+<text x="231.5" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#94a3b8">Atrás</text></svg>

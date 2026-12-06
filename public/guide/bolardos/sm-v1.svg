@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 302 420" width="302" height="420"><svg x="0" y="0" width="141" height="388" viewBox="0 0 141 388" fill="none">
+<g clip-path="url(#SM0_clip0_2259_4183)">
+<path d="M46.5 46L88.5 33L94.5 35V355H46.5V46Z" fill="#F4F3ED"/>
+<path d="M88.5 33L94.5 35V355H88.5V33Z" fill="#D6D8D3"/>
+<path d="M46.5 46L88.5 33V123L46.5 136V46Z" fill="#303237"/>
+<path d="M88.5 33L94.5 35V125L88.5 123V33Z" fill="#22252A"/>
+<path d="M88.5 33V355" stroke="#606365"/>
+<path d="M46.5 136L88.5 123L94.5 125" stroke-width="1.2" stroke-linejoin="round" stroke="#414449"/>
+<path d="M57.5 56H76.5V117H57.5V56Z" fill="#8D262E" stroke-width="1.1" stroke-linejoin="round" stroke="#202226"/>
+<path d="M59.5 58H74.5V115H59.5V58Z" fill="#BC343E"/>
+<path d="M61.5 61V112" stroke-width="0.8" stroke-linecap="round" stroke="#D45B60"/>
+<path d="M71.5 61V112" stroke-width="0.7" stroke="#A42B35"/>
+<path d="M46.5 46L88.5 33L94.5 35V355H46.5V46Z" stroke-width="1.25" stroke-linejoin="round" stroke="#484B4E"/>
+</g>
+<defs>
+<clipPath id="SM0_clip0_2259_4183">
+<rect width="141" height="388" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+<text x="70.5" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#94a3b8">Frente</text><svg x="161" y="0" width="141" height="388" viewBox="0 0 141 388" fill="none">
+<g clip-path="url(#SM1_clip0_2259_4185)">
+<path d="M46.5 46L88.5 33L94.5 35V355H46.5V46Z" fill="#F4F3ED"/>
+<path d="M88.5 33L94.5 35V355H88.5V33Z" fill="#D6D8D3"/>
+<path d="M46.5 46L88.5 33V123L46.5 136V46Z" fill="#303237"/>
+<path d="M88.5 33L94.5 35V125L88.5 123V33Z" fill="#22252A"/>
+<path d="M88.5 33V355" stroke="#606365"/>
+<path d="M46.5 136L88.5 123L94.5 125" stroke-width="1.2" stroke-linejoin="round" stroke="#414449"/>
+<path d="M57.5 56H76.5V117H57.5V56Z" fill="#C2C5C9" stroke-width="1.1" stroke-linejoin="round" stroke="#202226"/>
+<path d="M59.5 58H74.5V115H59.5V58Z" fill="#EEEFF0"/>
+<path d="M61.5 61V112" stroke-width="0.8" stroke-linecap="round" stroke="white"/>
+<path d="M71.5 61V112" stroke-width="0.7" stroke="#CDD0D3"/>
+<path d="M46.5 46L88.5 33L94.5 35V355H46.5V46Z" stroke-width="1.25" stroke-linejoin="round" stroke="#484B4E"/>
+</g>
+<defs>
+<clipPath id="SM1_clip0_2259_4185">
+<rect width="141" height="388" fill="white"/>
+</clipPath>
+</defs>
+</svg>
+<text x="231.5" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#94a3b8">Atrás</text></svg>

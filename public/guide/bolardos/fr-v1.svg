@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 302 420" width="302" height="420"><svg x="0" y="0" width="141" height="388" viewBox="0 0 141 388" fill="none">
+<g clip-path="url(#FR0_clip0_2259_3685)">
+<path d="M46.5 103C47.8333 95 55.8333 91 70.5 91C85.1667 91 93.1667 95 94.5 103V349C78.5 354.333 62.5 354.333 46.5 349V103Z" fill="#F4F3ED"/>
+<path d="M83.9399 95C90.3133 95 93.8333 97.6667 94.4999 103V349C92.4999 351 88.9799 352.333 83.9399 353V95Z" fill="#D6D8D3"/>
+<path d="M58.02 111V346" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" stroke="#FBFAF5"/>
+<path d="M46.5 153C62.5 157.667 78.5 157.667 94.5 153V198C78.5 202.667 62.5 202.667 46.5 198V153Z" fill="#B9343D"/>
+<path d="M83.9399 156L94.4999 153V198L83.9399 202V156Z" fill="#842933"/>
+<path d="M46.5 198C62.5 202.667 78.5 202.667 94.5 198" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#842933"/>
+<path d="M46.5 103C47.8333 95 55.8333 91 70.5 91C85.1667 91 93.1667 95 94.5 103V349C78.5 354.333 62.5 354.333 46.5 349V103Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#484B4E"/>
+</g>
+<defs>
+<clipPath id="FR0_clip0_2259_3685">
+<rect width="72" height="324" fill="white" transform="translate(34.5 32)"/>
+</clipPath>
+</defs>
+</svg>
+<text x="70.5" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#94a3b8">Frente</text><svg x="161" y="0" width="141" height="388" viewBox="0 0 141 388" fill="none">
+<g clip-path="url(#FR1_clip0_2259_3693)">
+<path d="M46.5 103C47.8333 95 55.8333 91 70.5 91C85.1667 91 93.1667 95 94.5 103V349C78.5 354.333 62.5 354.333 46.5 349V103Z" fill="#F4F3ED"/>
+<path d="M83.9399 95C90.3133 95 93.8333 97.6667 94.4999 103V349C92.4999 351 88.9799 352.333 83.9399 353V95Z" fill="#D6D8D3"/>
+<path d="M58.02 111V346" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" stroke="#FBFAF5"/>
+<path d="M46.5 151C62.5 155.667 78.5 155.667 94.5 151V197C78.5 201.667 62.5 201.667 46.5 197V151Z" fill="#C9CDD0"/>
+<path d="M83.9399 154L94.4999 151V197L83.9399 201V154Z" fill="#9EA6AD"/>
+<path d="M46.5 197C62.5 201.667 78.5 201.667 94.5 197" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#9EA6AD"/>
+<path d="M46.5 103C47.8333 95 55.8333 91 70.5 91C85.1667 91 93.1667 95 94.5 103V349C78.5 354.333 62.5 354.333 46.5 349V103Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#484B4E"/>
+</g>
+<defs>
+<clipPath id="FR1_clip0_2259_3693">
+<rect width="72" height="324" fill="white" transform="translate(34.5 32)"/>
+</clipPath>
+</defs>
+</svg>
+<text x="231.5" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#94a3b8">Atrás</text></svg>

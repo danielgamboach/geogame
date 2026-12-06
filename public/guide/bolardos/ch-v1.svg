@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 302 420" width="302" height="420"><svg x="0" y="0" width="141" height="388" viewBox="0 0 141 388" fill="none">
+<g clip-path="url(#CH0_clip0_2259_3748)">
+<path d="M51 69.97L58.41 62L83.37 61L90 67.24V351L83.37 353H51V69.97Z" fill="#F4F3ED"/>
+<path d="M83.3701 61L90.0001 67.24V351L83.3701 353V61Z" fill="#D6D8D3"/>
+<path d="M83.3701 63V352" stroke-width="0.83" stroke-linecap="round" stroke-linejoin="round" stroke="#606365"/>
+<path d="M51 141.56L83.37 119.56L90 123.56V187.56L83.37 183.56L51 205.56V141.56Z" fill="#303237"/>
+<path d="M83.3701 119.56L90.0001 123.56V187.56L83.3701 183.56V119.56Z" fill="#22252A"/>
+<path d="M51 205.56L83.37 183.56L90 187.56" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#414449"/>
+<path d="M83.3701 120.56V183.56" stroke-width="0.76" stroke-linecap="round" stroke-linejoin="round" stroke="#52565D"/>
+<path d="M51 69.97L58.41 62L83.37 61L90 67.24V351L83.37 353H51V69.97Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#484B4E"/>
+<path d="M61.656 135L74.656 130V182L61.656 187V135Z" fill="#858E95" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#202226"/>
+<path d="M63.156 136.5L73.156 131.5V180.5L63.156 185.5V136.5Z" fill="#DEDFE0"/>
+<path d="M64.906 136.75V182.75" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" stroke="#F6F6F1"/>
+<path d="M71.7961 134V180" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" stroke="#AAB1B5"/>
+</g>
+<defs>
+<clipPath id="CH0_clip0_2259_3748">
+<rect width="72" height="324" fill="white" transform="translate(34.5 32)"/>
+</clipPath>
+</defs>
+</svg>
+<text x="70.5" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#94a3b8">Frente</text><svg x="161" y="0" width="141" height="388" viewBox="0 0 141 388" fill="none">
+<g clip-path="url(#CH1_clip0_2259_3758)">
+<path d="M51 69.97L58.41 62L83.37 61L90 67.24V351L83.37 353H51V69.97Z" fill="#F4F3ED"/>
+<path d="M83.3701 61L90.0001 67.24V351L83.3701 353V61Z" fill="#D6D8D3"/>
+<path d="M83.3701 63V352" stroke-width="0.83" stroke-linecap="round" stroke-linejoin="round" stroke="#606365"/>
+<path d="M51 116.44L83.37 138.44L90 142.44V216.44L83.37 212.44L51 190.44V116.44Z" fill="#303237"/>
+<path d="M83.3701 138.44L90.0001 142.44V216.44L83.3701 212.44V138.44Z" fill="#22252A"/>
+<path d="M51 190.44L83.37 212.44L90 216.44" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#414449"/>
+<path d="M83.3701 139.44V212.44" stroke-width="0.76" stroke-linecap="round" stroke-linejoin="round" stroke="#52565D"/>
+<path d="M51 69.97L58.41 62L83.37 61L90 67.24V351L83.37 353H51V69.97Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#484B4E"/>
+<path d="M68.1561 147.8C70.5862 147.8 72.5561 145.83 72.5561 143.4C72.5561 140.97 70.5862 139 68.1561 139C65.7261 139 63.7561 140.97 63.7561 143.4C63.7561 145.83 65.7261 147.8 68.1561 147.8Z" fill="#858E95" stroke="#202226"/>
+<path d="M68.1562 146.5C69.8682 146.5 71.2562 145.112 71.2562 143.4C71.2562 141.688 69.8682 140.3 68.1562 140.3C66.4441 140.3 65.0562 141.688 65.0562 143.4C65.0562 145.112 66.4441 146.5 68.1562 146.5Z" fill="#DEDFE0"/>
+<path d="M67.0561 143.306C67.636 143.306 68.1061 142.836 68.1061 142.256C68.1061 141.676 67.636 141.206 67.0561 141.206C66.4762 141.206 66.0061 141.676 66.0061 142.256C66.0061 142.836 66.4762 143.306 67.0561 143.306Z" fill="#F6F6F1"/>
+<path d="M68.1561 187C70.5862 187 72.5561 185.03 72.5561 182.6C72.5561 180.17 70.5862 178.2 68.1561 178.2C65.7261 178.2 63.7561 180.17 63.7561 182.6C63.7561 185.03 65.7261 187 68.1561 187Z" fill="#858E95" stroke="#202226"/>
+<path d="M68.1562 185.7C69.8682 185.7 71.2562 184.312 71.2562 182.6C71.2562 180.888 69.8682 179.5 68.1562 179.5C66.4441 179.5 65.0562 180.888 65.0562 182.6C65.0562 184.312 66.4441 185.7 68.1562 185.7Z" fill="#DEDFE0"/>
+<path d="M67.0561 182.506C67.636 182.506 68.1061 182.036 68.1061 181.456C68.1061 180.876 67.636 180.406 67.0561 180.406C66.4762 180.406 66.0061 180.876 66.0061 181.456C66.0061 182.036 66.4762 182.506 67.0561 182.506Z" fill="#F6F6F1"/>
+</g>
+<defs>
+<clipPath id="CH1_clip0_2259_3758">
+<rect width="72" height="324" fill="white" transform="translate(34.5 32)"/>
+</clipPath>
+</defs>
+</svg>
+<text x="231.5" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#94a3b8">Atrás</text></svg>

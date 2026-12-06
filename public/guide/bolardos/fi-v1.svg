@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 302 420" width="302" height="420"><svg x="0" y="0" width="141" height="388" viewBox="0 0 141 388" fill="none">
+<g clip-path="url(#FI0_clip0_2259_4079)">
+<path d="M59 71C59 62 82 62 82 71V349C74.3333 354.333 66.6667 354.333 59 349V71Z" fill="#F4F3ED"/>
+<path d="M76.9399 67C79.6466 67 81.3333 68.3333 81.9999 71V349C79.9999 351 78.3133 352.333 76.9399 353V67Z" fill="#D6D8D3"/>
+<path d="M70.5 75C76.8513 75 82 72.7614 82 70C82 67.2386 76.8513 65 70.5 65C64.1487 65 59 67.2386 59 70C59 72.7614 64.1487 75 70.5 75Z" fill="#FBFAF5" stroke-width="0.8" stroke="#484B4E"/>
+<path d="M64.52 83V346" stroke-width="1.05" stroke-linecap="round" stroke-linejoin="round" stroke="#FBFAF5"/>
+<path d="M59 106.4C66.6667 107.733 74.3333 106.067 82 101.4V172.4C74.3333 177.067 66.6667 178.733 59 177.4V106.4Z" fill="#303237"/>
+<path d="M76.9399 106.9L81.9999 101.4V172.4L76.9399 176.4V106.9Z" fill="#22252A"/>
+<path d="M59 177.4C66.6667 178.733 74.3333 177.067 82 172.4" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#414449"/>
+<path d="M59 71C59 62 82 62 82 71V349C74.3333 354.333 66.6667 354.333 59 349V71Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#484B4E"/>
+<path d="M69.5799 123.8C72.01 123.8 73.9799 121.83 73.9799 119.4C73.9799 116.97 72.01 115 69.5799 115C67.1499 115 65.1799 116.97 65.1799 119.4C65.1799 121.83 67.1499 123.8 69.5799 123.8Z" fill="#858E95" stroke="#202226"/>
+<path d="M69.58 122.5C71.2921 122.5 72.68 121.112 72.68 119.4C72.68 117.688 71.2921 116.3 69.58 116.3C67.8679 116.3 66.48 117.688 66.48 119.4C66.48 121.112 67.8679 122.5 69.58 122.5Z" fill="#DEDFE0"/>
+<path d="M68.4799 119.306C69.0598 119.306 69.5299 118.836 69.5299 118.256C69.5299 117.676 69.0598 117.206 68.4799 117.206C67.9 117.206 67.4299 117.676 67.4299 118.256C67.4299 118.836 67.9 119.306 68.4799 119.306Z" fill="#F6F6F1"/>
+</g>
+<defs>
+<clipPath id="FI0_clip0_2259_4079">
+<rect width="72" height="324" fill="white" transform="translate(34.5 32)"/>
+</clipPath>
+</defs>
+</svg>
+<text x="70.5" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#94a3b8">Frente</text><svg x="161" y="0" width="141" height="388" viewBox="0 0 141 388" fill="none">
+<g clip-path="url(#FI1_clip0_2259_4088)">
+<path d="M56 69.67L61.51 64L80.07 63L85 67.64V351L80.07 353H56V69.67Z" fill="#F4F3ED"/>
+<path d="M80.0701 63L85.0001 67.64V351L80.0701 353V63Z" fill="#D6D8D3"/>
+<path d="M80.0701 65V352" stroke-width="0.83" stroke-linecap="round" stroke-linejoin="round" stroke="#606365"/>
+<path d="M56 119.24L80.07 106.24L85 110.24V186.24L80.07 182.24L56 195.24V119.24Z" fill="#303237"/>
+<path d="M80.0701 106.24L85.0001 110.24V186.24L80.0701 182.24V106.24Z" fill="#22252A"/>
+<path d="M56 195.24L80.07 182.24L85 186.24" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#414449"/>
+<path d="M80.0701 107.24V182.24" stroke-width="0.76" stroke-linecap="round" stroke-linejoin="round" stroke="#52565D"/>
+<path d="M56 69.67L61.51 64L80.07 63L85 67.64V351L80.07 353H56V69.67Z" stroke-width="1.25" stroke-linecap="round" stroke-linejoin="round" stroke="#484B4E"/>
+<path d="M61.7571 123L75.7571 119.88V169.88L61.7571 173V123Z" fill="#858E95" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" stroke="#202226"/>
+<path d="M63.2571 124.5L74.2571 121.38V168.38L63.2571 171.5V124.5Z" fill="#DEDFE0"/>
+<path d="M65.2571 125.22V169.22" stroke-width="0.75" stroke-linecap="round" stroke-linejoin="round" stroke="#F6F6F1"/>
+<path d="M72.677 123.504V167.504" stroke-width="0.7" stroke-linecap="round" stroke-linejoin="round" stroke="#AAB1B5"/>
+</g>
+<defs>
+<clipPath id="FI1_clip0_2259_4088">
+<rect width="72" height="324" fill="white" transform="translate(34.5 32)"/>
+</clipPath>
+</defs>
+</svg>
+<text x="231.5" y="410" text-anchor="middle" font-family="system-ui,sans-serif" font-size="18" fill="#94a3b8">Atrás</text></svg>
