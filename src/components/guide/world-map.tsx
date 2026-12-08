@@ -162,7 +162,10 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
       : geoEqualEarth().fitExtent([[8, 8], [W - 8, H - 8]], { type: "Sphere" });
     const path = geoPath(projection);
     return shown
-      .map((f: Feature<Geometry, { name: string }>) => ({ code: String(f.id), name: f.properties?.name ?? String(f.id), d: path(f) ?? "" }));
+      .map((f: Feature<Geometry, { name: string }>) => {
+        const [[x0, y0], [x1, y1]] = path.bounds(f);
+        return { code: String(f.id), name: f.properties?.name ?? String(f.id), d: path(f) ?? "", c: path.centroid(f), size: Math.max(x1 - x0, y1 - y0) };
+      });
   }, [source, only, regionsOf, box]);
 
   function clamp(v: { k: number; x: number; y: number }) {
@@ -218,6 +221,32 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [world, fs]);
+
+  // Píxeles de pantalla por unidad del SVG (para dibujar los microestados a tamaño fijo).
+  const [pxPerUnit, setPxPerUnit] = useState(1);
+  useEffect(() => {
+    const el = wrap.current;
+    if (!el) return;
+    const ro = new ResizeObserver(() => setPxPerUnit(el.clientWidth / W || 1));
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [world]);
+
+  function handlers(p: { code: string; name: string }) {
+    return {
+      onPointerEnter: (e: React.PointerEvent) => {
+        if (e.pointerType !== "mouse") return;
+        const r = wrap.current!.getBoundingClientRect();
+        setHover({ code: p.code, name: p.name, x: e.clientX - r.left, y: e.clientY - r.top });
+      },
+      onPointerLeave: () => setHover(null),
+      onClick: () => {
+        if (moved.current) return;
+        if (pointerType.current === "mouse") onSelect?.(p.code);
+        else setPinned({ code: p.code, name: p.name });
+      },
+    };
+  }
 
   function startGesture() {
     const pts = [...pointers.current.values()];
@@ -293,19 +322,30 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
                 stroke={highlight?.has(p.code) || pinned?.code === p.code ? "var(--foreground)" : "oklch(0.12 0.03 255)"}
                 strokeWidth={(highlight?.has(p.code) || pinned?.code === p.code ? 1.4 : 0.4) / view.k}
                 className="cursor-pointer transition-[fill,opacity] duration-200 hover:opacity-80"
-                onPointerEnter={(e) => {
-                  if (e.pointerType !== "mouse") return;
-                  const r = wrap.current!.getBoundingClientRect();
-                  setHover({ code: p.code, name: p.name, x: e.clientX - r.left, y: e.clientY - r.top });
-                }}
-                onPointerLeave={() => setHover(null)}
-                onClick={() => {
-                  if (moved.current) return;
-                  if (pointerType.current === "mouse") onSelect?.(p.code);
-                  else setPinned({ code: p.code, name: p.name });
-                }}
+                {...handlers(p)}
               />
             ))}
+            {/* Microestados: círculo de 8 px con área de clic de 24 px, mientras su forma real se vea más chica que eso. */}
+            {paths
+              .filter((p) => p.size * view.k * pxPerUnit < 8 && Number.isFinite(p.c[0]))
+              .map((p) => {
+                const u = 1 / (view.k * pxPerUnit);
+                const on = highlight?.has(p.code) || pinned?.code === p.code || hover?.code === p.code;
+                return (
+                  <g key={"dot" + p.code + p.name} className="cursor-pointer" {...handlers(p)}>
+                    <circle cx={p.c[0]} cy={p.c[1]} r={12 * u} fill="transparent" />
+                    <circle
+                      cx={p.c[0]}
+                      cy={p.c[1]}
+                      r={(on ? 5 : 4) * u}
+                      fill={fill(p.code)}
+                      stroke={on ? "var(--foreground)" : "oklch(0.12 0.03 255)"}
+                      strokeWidth={(on ? 1.5 : 1) * u}
+                      className="transition-[r] duration-150"
+                    />
+                  </g>
+                );
+              })}
           </g>
         </svg>
       )}
