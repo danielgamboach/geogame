@@ -2,10 +2,10 @@
 
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { feature } from "topojson-client";
-import { geoAlbersUsa, geoAzimuthalEqualArea, geoBounds, geoConicConformal, geoEqualEarth, geoMercator, geoPath, type GeoProjection } from "d3-geo";
+import { geoAlbersUsa, geoArea, geoAzimuthalEqualArea, geoBounds, geoConicConformal, geoEqualEarth, geoMercator, geoPath, type GeoProjection } from "d3-geo";
 import type { Feature, FeatureCollection, Geometry } from "geojson";
 import type { Topology } from "topojson-specification";
-import { Minus, Plus, RotateCcw } from "lucide-react";
+import { Maximize2, Minimize2, Minus, Plus, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 type Props = {
@@ -32,6 +32,18 @@ type Props = {
 const W = 960;
 const H = 500;
 let cache: FeatureCollection<Geometry, { name: string }> | null = null;
+let hiCache: FeatureCollection<Geometry, { name: string }> | null = null;
+
+/** Invierte anillos exteriores que d3 leería como "todo el globo menos el país" (Maldivas en 1:10m). */
+function rewind(fc: FeatureCollection<Geometry, { name: string }>) {
+  const fix = (poly: number[][][]) => poly.map((r, i) => (i === 0 && geoArea({ type: "Polygon", coordinates: [r] }) > 2 * Math.PI ? [...r].reverse() : r));
+  for (const f of fc.features) {
+    const g = f.geometry;
+    if (g?.type === "Polygon") g.coordinates = fix(g.coordinates);
+    else if (g?.type === "MultiPolygon") g.coordinates = g.coordinates.map(fix);
+  }
+  return fc;
+}
 const regionCache = new Map<string, FeatureCollection<Geometry, { name: string }>>();
 
 /** Proyección adecuada para un conjunto de geometrías, sin cortes en el antimeridiano. */
@@ -61,6 +73,36 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
   const gesture = useRef<{ start: { k: number; x: number; y: number }; x: number; y: number; dist: number } | null>(null);
   const moved = useRef(false);
   const [animate, setAnimate] = useState(false);
+  // Pantalla completa: el mapa ocupa toda la ventana y permite mucho más zoom.
+  const [fs, setFs] = useState(false);
+  const maxK = fs ? 40 : 8;
+
+  function toggleFs() {
+    const next = !fs;
+    setFs(next);
+    setAnimate(true);
+    setView({ k: 1, x: 0, y: 0 });
+    try {
+      if (next && !document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+      if (!next && document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    } catch {}
+  }
+
+  useEffect(() => {
+    if (!fs) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && !document.fullscreenElement && setFs(false);
+    // Si el navegador sale de pantalla completa (Esc), salimos también.
+    const onChange = () => !document.fullscreenElement && setFs(false);
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => {
+      document.body.style.overflow = prev;
+      window.removeEventListener("keydown", onKey);
+      document.removeEventListener("fullscreenchange", onChange);
+    };
+  }, [fs]);
   const [hint, setHint] = useState(false);
   const pointerType = useRef("mouse");
   // En pantallas táctiles no hay hover: el toque fija el país y muestra su info debajo.
@@ -87,9 +129,23 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
       });
   }, [regionsOf]);
 
+  // En pantalla completa se cambia al mapa de alta resolución (se descarga solo la primera vez).
+  const [hi, setHi] = useState(hiCache);
+  useEffect(() => {
+    if (!fs || regionsOf || hiCache) return;
+    fetch("/guide/world-hi.json")
+      .then((r) => r.json())
+      .then((topo: Topology) => {
+        hiCache = rewind(feature(topo, topo.objects.countries) as unknown as FeatureCollection<Geometry, { name: string }>);
+        setHi(hiCache);
+      })
+      .catch(() => {});
+  }, [fs, regionsOf]);
+  const source = fs && !regionsOf && hi ? hi : world;
+
   const paths = useMemo(() => {
-    if (!world) return [];
-    const shown = world.features.filter((f) => f.properties?.name !== "Antarctica" && (!only || only.has(String(f.id))));
+    if (!source) return [];
+    const shown = source.features.filter((f) => f.properties?.name !== "Antarctica" && (!only || only.has(String(f.id))));
     const fc = { type: "FeatureCollection" as const, features: shown };
     const boxShape = box && {
       type: "MultiPoint" as const,
@@ -107,10 +163,10 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
     const path = geoPath(projection);
     return shown
       .map((f: Feature<Geometry, { name: string }>) => ({ code: String(f.id), name: f.properties?.name ?? String(f.id), d: path(f) ?? "" }));
-  }, [world, only, regionsOf, box]);
+  }, [source, only, regionsOf, box]);
 
   function clamp(v: { k: number; x: number; y: number }) {
-    const k = Math.min(8, Math.max(1, v.k));
+    const k = Math.min(maxK, Math.max(1, v.k));
     const minX = W - W * k;
     const minY = H - H * k;
     return { k, x: Math.min(0, Math.max(minX, v.x)), y: Math.min(0, Math.max(minY, v.y)) };
@@ -118,7 +174,7 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
 
   /** Zoom alrededor de un punto (coordenadas del SVG), partiendo de una vista base. */
   function zoomFrom(base: { k: number; x: number; y: number }, k: number, cx: number, cy: number) {
-    const nk = Math.min(8, Math.max(1, k));
+    const nk = Math.min(maxK, Math.max(1, k));
     const f = nk / base.k;
     return clamp({ k: nk, x: cx - (cx - base.x) * f, y: cy - (cy - base.y) * f });
   }
@@ -142,7 +198,8 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
     if (!el) return;
     let hintTimer: ReturnType<typeof setTimeout>;
     const onWheel = (e: WheelEvent) => {
-      if (!(e.ctrlKey || e.metaKey)) {
+      // En pantalla completa la rueda siempre hace zoom.
+      if (!fs && !(e.ctrlKey || e.metaKey)) {
         setHint(true);
         clearTimeout(hintTimer);
         hintTimer = setTimeout(() => setHint(false), 1200);
@@ -160,7 +217,7 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
       clearTimeout(hintTimer);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [world]);
+  }, [world, fs]);
 
   function startGesture() {
     const pts = [...pointers.current.values()];
@@ -170,10 +227,15 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
   }
 
   return (
-    <div className="flex flex-col gap-2">
+    <div className={cn("flex flex-col gap-2", fs && "fixed inset-0 z-50 items-center justify-center bg-[oklch(0.15_0.03_255)] p-2")}>
     <div
       ref={wrap}
-      className={cn("relative touch-pan-y overflow-hidden rounded-2xl border bg-[oklch(0.15_0.03_255)] select-none", view.k > 1 && "touch-none cursor-grab active:cursor-grabbing", className)}
+      className={cn(
+        "relative touch-pan-y overflow-hidden rounded-2xl border bg-[oklch(0.15_0.03_255)] select-none",
+        (view.k > 1 || fs) && "touch-none cursor-grab active:cursor-grabbing",
+        // Mantiene la proporción del mapa y lo ajusta a la ventana.
+        fs ? "w-[min(100%,calc((100dvh-1rem)*1.92))]" : className
+      )}
       onPointerDown={(e) => {
         if ((e.target as HTMLElement).closest("button, [data-map-overlay]")) return;
         pointerType.current = e.pointerType;
@@ -279,6 +341,7 @@ export function WorldMap({ fill, tooltip, onSelect, highlight, className, only, 
           { icon: <Plus className="size-4" />, f: () => zoomButton(1.6), label: "Acercar" },
           { icon: <Minus className="size-4" />, f: () => zoomButton(1 / 1.6), label: "Alejar" },
           { icon: <RotateCcw className="size-4" />, f: () => { setAnimate(true); setView({ k: 1, x: 0, y: 0 }); }, label: "Restablecer" },
+          { icon: fs ? <Minimize2 className="size-4" /> : <Maximize2 className="size-4" />, f: toggleFs, label: fs ? "Salir de pantalla completa" : "Pantalla completa" },
         ].map((b) => (
           <button
             key={b.label}
